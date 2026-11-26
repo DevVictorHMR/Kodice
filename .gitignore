@@ -1,0 +1,25 @@
+# Dependências e builds
+node_modules/
+dist/
+build/
+.expo/
+web-build/
+.turbo/
+coverage/
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*

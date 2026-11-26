@@ -1,0 +1,1315 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Protótipo Kodice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Kodice · tema "Ficha de Agente" (Ordem Paranormal): pasta marrom do arquivo da Ordem,
+   títulos datilografados, carimbos vermelhos, números em fonte de máquina. */
+:root{
+  color-scheme: dark;
+  --bg:#171310; --panel:#1e1915; --s1:#25201a; --s2:#2d2720; --s3:#3a3128; --line:#4a3f33;
+  --fg:#ece2cc; --muted:#b3a68f; --faint:#85786a;
+  --brass:#c9a35a; --acc:var(--brass); --on-acc:#171310;
+  --pv:#e06a55; --pe:#d9a441; --san:#93a6e0; --ok:#7fb069; --warn:#d9a441; --bad:#e06a55;
+  --f-display:'Special Elite', 'American Typewriter', 'Courier New', monospace;
+  --f-body:'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-mono:'Courier Prime', 'Courier New', ui-monospace, monospace;
+  --gl:max(16px, env(safe-area-inset-left, 0px)); --gr:max(16px, env(safe-area-inset-right, 0px));
+  --r:4px; --ink-shadow:0 1px 0 rgba(60,40,20,.12);
+}
+/* Temas por sistema: o .phone recebe a classe tema-<id>. O núcleo (tema-kodice) usa por ora os
+   mesmos tokens marrons do :root; cada sistema define o seu. Ordem Paranormal = Ficha de Agente. */
+.phone.tema-ficha-de-agente{--acc:#d9574f;--on-acc:#171310}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%}
+body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--f-body);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#root{height:100%}
+.boot{height:100%;display:grid;place-items:center;color:var(--muted);padding-inline:var(--gl) var(--gr);text-align:center}
+
+/* ---------- palco ---------- */
+.stage{height:100%;display:flex;justify-content:center;align-items:center;gap:40px;padding-block:24px;padding-inline:var(--gl) var(--gr)}
+.phone{position:relative;display:flex;flex-direction:column;width:400px;max-width:100%;height:min(860px,100%);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:30px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.7)}
+@media (max-width:899px){
+  .stage{flex-direction:column;gap:0;padding:0;align-items:stretch}
+  .phone{width:100%;height:auto;flex:1;min-height:0;border:0;border-radius:0;box-shadow:none}
+}
+
+
+/* ---------- estrutura do app ---------- */
+.top{flex:none;display:flex;align-items:center;gap:8px;min-height:58px;padding-inline:calc(var(--gl) - 6px) calc(var(--gr) - 6px);background:var(--panel);border-bottom:1px solid var(--line)}
+.top h2{flex:1;min-width:0;margin:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h2.sys{font:700 15px var(--f-display);letter-spacing:.05em;color:var(--acc)}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding-block:16px 100px;padding-inline:var(--gl) var(--gr);display:flex;flex-direction:column;gap:16px}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabbar button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 10px;color:var(--faint);font-size:11px;font-weight:500}
+.tabbar button[aria-current="page"]{color:var(--acc)}
+.ib{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:none;border:0;color:var(--muted)}
+.ib:hover{background:var(--s2);color:var(--fg)}
+.ib.on{color:var(--acc)}
+.fab{position:absolute;right:calc(var(--gr) + 2px);bottom:calc(74px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;height:48px;padding:0 18px 0 14px;border-radius:999px;border:0;background:var(--acc);color:var(--on-acc);font-weight:600;box-shadow:0 10px 24px -8px rgba(0,0,0,.6);z-index:5}
+.fab.solo{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- componentes ---------- */
+.h-sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.h-sec h3{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.h-sec button{background:none;border:0;color:var(--acc);font-size:13px;font-weight:500;padding:0}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;min-width:0}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted)} .faint{color:var(--faint)} .small{font-size:12px}
+.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--fg);font-weight:600}
+.btn:hover{border-color:var(--faint)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn.danger{background:none;border-color:var(--bad);color:var(--bad)}
+.btn.ghost{background:none;border-color:transparent;color:var(--acc)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:8px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns>.btn{flex:1}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--s3);color:var(--muted);white-space:nowrap}
+.chip.acc{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.chip.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.chip.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.chip.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-inline:calc(-1 * var(--gl)) calc(-1 * var(--gr));padding-inline:var(--gl) var(--gr);scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pills button{flex:none;background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:500;color:var(--muted)}
+.pills button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:12px;font-weight:600;color:var(--muted)}
+.input,select.input,textarea.input{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--fg)}
+textarea.input{min-height:120px;resize:vertical;line-height:1.5}
+.input:focus{outline:none;border-color:var(--acc)}
+.input.err{border-color:var(--bad)}
+.hint{font-size:12px;color:var(--faint)}
+.hint.bad{color:var(--bad)} .hint.ok{color:var(--ok)}
+.search{position:relative}
+.search svg{position:absolute;left:12px;top:12px;color:var(--faint)}
+.search .input{padding-left:38px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:none;border-radius:7px;min-height:36px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--s1);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;width:100%;background:none;border:0;padding:0;text-align:left}
+.switch i{flex:none;width:42px;height:24px;border-radius:999px;background:var(--s3);position:relative;transition:background .15s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--fg);transition:transform .15s}
+.switch[aria-checked="true"] i{background:var(--acc)}
+.switch[aria-checked="true"] i::after{transform:translateX(18px);background:var(--on-acc)}
+.divide>*+*{border-top:1px solid var(--line)}
+.empty{text-align:center;padding:36px 12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty b{color:var(--fg);font-size:15px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.stepper button{width:34px;height:34px;border:0;background:var(--s2);display:grid;place-items:center}
+.stepper button:disabled{opacity:.35}
+.stepper b{min-width:34px;text-align:center;font:700 15px var(--f-mono)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.avatar{flex:none;display:grid;place-items:center;border-radius:50%;font-weight:700;color:#fff;overflow:hidden;background-size:cover;background-position:center}
+.portrait{flex:none;border-radius:12px;display:grid;place-items:center;font:700 18px var(--f-display);color:var(--on-acc);background:var(--acc);background-size:cover;background-position:center;overflow:hidden}
+
+/* ---------- boas-vindas / auth ---------- */
+.auth{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding-block:28px 32px;padding-inline:var(--gl) var(--gr)}
+.logo{display:flex;align-items:center;gap:10px;color:var(--brass)}
+.logo b{font:700 22px var(--f-display);letter-spacing:.14em;color:var(--fg)}
+.hero-auth{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:300px}
+.hero-auth h1{font:700 30px/1.15 var(--f-display);margin:0;text-wrap:balance;letter-spacing:.02em}
+.hero-auth p{margin:0;color:var(--muted);font-size:15px;max-width:30ch}
+.sysmarks{display:flex;gap:10px}
+.sysmarks span{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--s1);border:1px solid var(--line)}
+.note-proto{font-size:12px;color:var(--faint);border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+.rules{display:flex;flex-direction:column;gap:2px;font-size:12px}
+
+/* ---------- gaveta ---------- */
+.hello h1{margin:0;font-size:22px;font-weight:700}
+.hello p{margin:2px 0 0;color:var(--muted)}
+.cont{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,var(--s1)),var(--s1) 70%);border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));border-radius:16px;padding:14px;color:var(--fg)}
+.syscard{position:relative;display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--fg);overflow:hidden}
+.syscard:not([aria-disabled="true"]):hover{border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
+.syscard[aria-disabled="true"]{cursor:default}
+.syscard[aria-disabled="true"] .sysart,.syscard[aria-disabled="true"] .sysname{opacity:.5}
+.sysart{flex:none;width:64px;height:64px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--s2));color:var(--c)}
+.sysname{font:700 15px/1.25 var(--f-display);letter-spacing:.03em}
+.star{position:absolute;top:6px;right:6px}
+
+/* ---------- fichas ---------- */
+.fcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--fg)}
+.fcard:hover{border-color:var(--faint)}
+.fname{font:700 15px var(--f-display);letter-spacing:.03em}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.mini div{height:5px;border-radius:3px;background:var(--s3);overflow:hidden}
+.mini i{display:block;height:100%}
+.fhero{display:flex;gap:14px;align-items:center}
+.fhero h1{margin:0;font:700 21px/1.15 var(--f-display);letter-spacing:.03em;text-wrap:balance}
+.nex{font:700 13px var(--f-mono);padding:3px 8px;border-radius:7px;background:var(--acc);color:var(--on-acc)}
+.rec{display:grid;grid-template-columns:40px 36px 1fr 36px;align-items:center;gap:6px}
+.rec>b{font-size:12px;letter-spacing:.08em}
+.rec>button.pm{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--s2);display:grid;place-items:center}
+.rec .bar{position:relative;height:36px;border-radius:9px;background:var(--s2);overflow:hidden;border:0;padding:0;width:100%}
+.rec .bar i{position:absolute;inset:0 auto 0 0;opacity:.32;transition:width .2s}
+.rec .bar span{position:relative;font:700 14px var(--f-mono);font-variant-numeric:tabular-nums}
+.rec .bar span small{font-weight:500;color:var(--muted)}
+.ftabs{position:sticky;top:-16px;z-index:3;background:var(--bg);padding-block:8px;margin-block:-8px}
+.attrs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.attr{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 8px;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--fg)}
+.attr b{font:700 24px var(--f-mono)}
+.attr small{font-size:10.5px;letter-spacing:.1em;color:var(--muted);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat small{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.stat b{font:700 20px var(--f-mono)}
+.prow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:10px 4px;color:var(--fg);min-height:48px}
+.prow:hover{background:var(--s1)}
+.grau{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--s3);color:var(--muted);border:0;min-width:84px}
+.grau.g5{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.grau.g10{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--acc)}
+.grau.g15{background:var(--acc);color:var(--on-acc)}
+.tot{flex:none;width:44px;text-align:right;font:700 16px var(--f-mono)}
+.el{width:10px;height:10px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.25)}
+.loadbar{height:8px;border-radius:4px;background:var(--s3);overflow:hidden}
+.loadbar i{display:block;height:100%;background:var(--acc)}
+
+/* ---------- rolagens ---------- */
+.dicepad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dicepad button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--s1);font:700 15px var(--f-mono);color:var(--fg)}
+.dicepad button:hover{border-color:var(--acc);color:var(--acc)}
+.roll{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.roll-total{font:700 64px/1 var(--f-mono);color:var(--acc)}
+.roll-total.crit{color:var(--ok)}
+.dice{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.die{min-width:36px;height:36px;padding:0 6px;display:grid;place-items:center;border-radius:9px;font:700 15px var(--f-mono);background:var(--s2);border:1px solid var(--line)}
+.die.on{background:color-mix(in srgb,var(--acc) 20%,var(--s2));border-color:var(--acc);color:var(--fg)}
+.die.off{color:var(--faint);text-decoration:line-through}
+.die.k{background:none;border-style:dashed;color:var(--muted)}
+.shake .die{animation:pop .45s ease-out both}
+.shake .die:nth-child(2){animation-delay:.04s}.shake .die:nth-child(3){animation-delay:.08s}.shake .die:nth-child(4){animation-delay:.12s}
+.shake .roll-total{animation:rise .5s ease-out both}
+@keyframes pop{0%{transform:rotate(-25deg) scale(.4);opacity:0}70%{transform:rotate(8deg) scale(1.08);opacity:1}100%{transform:none}}
+@keyframes rise{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
+.adj{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.hist{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0}
+.hist .t{grid-row:span 2;align-self:center;font:700 22px var(--f-mono);color:var(--acc)}
+
+/* ---------- anotações / galeria ---------- */
+.ncard{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--fg)}
+.ncard h4{margin:0;font-size:15px}
+.ncard p{margin:0;color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+mark{background:color-mix(in srgb,var(--acc) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.md h3,.md h4{margin:.6em 0 .3em}.md p{margin:.4em 0}.md ul{margin:.4em 0;padding-left:1.2em}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gal button{aspect-ratio:1;max-width:100%;border:0;border-radius:10px;background:var(--s2) center/cover;position:relative;padding:0;overflow:hidden}
+.gal button span{position:absolute;left:4px;bottom:4px;font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;max-width:calc(100% - 8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viewer{width:100%;max-height:46vh;object-fit:contain;border-radius:12px;background:#000}
+
+/* ---------- overlays ---------- */
+.ov{position:absolute;inset:0;background:rgba(5,6,10,.62);display:flex;align-items:flex-end;z-index:20;animation:fade .15s}
+.sheet{width:100%;max-height:88%;display:flex;flex-direction:column;background:var(--panel);border-radius:20px 20px 0 0;border-top:1px solid var(--line);animation:up .2s ease-out}
+.sheet-h{display:flex;align-items:center;gap:8px;padding:10px calc(var(--gr) - 6px) 4px var(--gl)}
+.sheet-h h3{flex:1;margin:0;font-size:16px}
+.sheet-b{overflow-y:auto;padding-block:8px calc(20px + env(safe-area-inset-bottom,0px));padding-inline:var(--gl) var(--gr);display:flex;flex-direction:column;gap:14px}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+.toast{position:absolute;left:var(--gl);right:var(--gr);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:10px;background:var(--fg);color:var(--bg);border-radius:12px;padding:10px 10px 10px 14px;font-weight:500;box-shadow:0 12px 30px -10px rgba(0,0,0,.6);animation:up .2s}
+.toast button{background:none;border:0;color:var(--bg);font-weight:700;text-decoration:underline;padding:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ================= Direção B · Dossiê confidencial ================= */
+.fesq,.fdir{display:flex;flex-direction:column;gap:16px;min-width:0}
+.phone .logo{color:var(--acc)}
+.top{border-bottom:3px double var(--line)}
+.top h2.sys,.top h2{font-family:var(--f-display);font-weight:400;letter-spacing:.02em}
+.top h2.sys{font-size:15px;text-transform:uppercase;letter-spacing:.08em}
+.tabbar{border-top:3px double var(--line)}
+.tabbar button{font-family:var(--f-display);font-size:11px;letter-spacing:.04em}
+.h-sec h3{font-family:var(--f-display);font-weight:400;letter-spacing:.14em}
+.card,.stat,.fcard,.ncard,.syscard,.attr{border-radius:3px;box-shadow:var(--ink-shadow)}
+.btn{border-radius:3px;font-family:var(--f-display);font-weight:400;letter-spacing:.05em;text-transform:uppercase;font-size:13px}
+.btn.pri{border:2px solid var(--acc)}
+.btn.sm{font-size:12px}
+.chip{border-radius:2px;background:none;border:1px solid currentColor;font-weight:600;letter-spacing:.03em}
+.chip.acc,.chip.bad,.chip.warn,.chip.ok{background:none}
+.input,select.input,textarea.input{border-radius:3px;background:var(--s1);border-color:var(--line);border-width:0 0 1px;border-radius:0;padding-inline:4px}
+.input:focus{border-bottom-width:2px}
+.search .input{padding-left:34px}
+.seg{border-radius:3px}.seg button{border-radius:2px;font-family:var(--f-display);font-weight:400}
+.pills{gap:2px;border-bottom:1px solid var(--line)}
+.pills button{border-radius:5px 5px 0 0;border-bottom:0;background:var(--s2);font-family:var(--f-display);font-size:12.5px;padding:7px 12px 6px;margin-bottom:-1px}
+.pills button[aria-pressed="true"]{background:var(--s1);color:var(--fg);border-color:var(--line);box-shadow:inset 0 3px 0 var(--acc)}
+.ftabs{background:var(--bg)}
+.fab{border-radius:4px;font-family:var(--f-display);font-weight:400;letter-spacing:.06em;text-transform:uppercase;font-size:13px;border:2px solid color-mix(in srgb,var(--on-acc) 40%,var(--acc))}
+.fname,.fhero h1,.sysname,.logo b,.hero-auth h1{font-family:var(--f-display);font-weight:400}
+.fname{font-size:16px;letter-spacing:.01em}
+.fhero h1{font-size:23px;letter-spacing:.01em}
+.nex{border-radius:2px;background:none;color:var(--acc);border:1.5px solid var(--acc);font-family:var(--f-mono)}
+.portrait{border-radius:2px;background-color:var(--s3);color:var(--fg);font-family:var(--f-display);font-weight:400;border:5px solid #d9cfb8;box-shadow:0 2px 6px rgba(40,25,10,.28);transform:rotate(-2deg)}
+.fcard .portrait{border-width:3px}
+.attr b,.stat b,.rec .bar span,.tot,.roll-total,.die,.dicepad button,.stepper b,.hist .t{font-family:var(--f-mono)}
+.rec .bar{border-radius:2px;background:var(--s2);border-bottom:1px solid var(--line)}
+.rec .bar i{opacity:.22}
+.rec>button.pm,.stepper,.ib{border-radius:3px}
+.grau{border-radius:2px;font-family:var(--f-display);font-weight:400}
+.die{border-radius:3px}
+.roll-total{font-weight:700}
+.sheet{border-radius:6px 6px 0 0;border-top:3px double var(--line)}
+.sheet-h h3{font-family:var(--f-display);font-weight:400;letter-spacing:.02em}
+.toast{border-radius:3px;font-family:var(--f-body)}
+.empty b{font-family:var(--f-display);font-weight:400;font-size:16px}
+.gal button{border-radius:2px;border:4px solid #d9cfb8;box-shadow:0 1px 4px rgba(40,25,10,.25)}
+.viewer{border-radius:2px}
+.sysart{border-radius:3px;border:1px dashed color-mix(in srgb,var(--c) 55%,var(--line))}
+.cont{border-radius:3px}
+/* Etiqueta datilografada e carimbos */
+.dossie{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.carimbo{position:absolute;right:calc(var(--gr) - 4px);font-family:var(--f-display);font-size:13px;letter-spacing:.16em;color:var(--acc);border:2.5px solid var(--acc);padding:2px 9px;transform:rotate(9deg);opacity:.82;pointer-events:none}
+.fichawrap{position:relative;display:flex;flex-direction:column;gap:12px}
+/* Folha pautada no editor de notas */
+#n-txt{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 23px,color-mix(in srgb,var(--san) 22%,transparent) 23px,color-mix(in srgb,var(--san) 22%,transparent) 24px);line-height:24px;padding-top:4px;background-color:var(--s1)}
+/* ================= Web (telas a partir de 900px) =================
+   Mesmo app, layout de navegador: menu do sistema na lateral, conteúdo centralizado,
+   ficha em duas colunas e folhas inferiores viram modais. */
+@media (min-width:900px){
+  .stage{padding:0;gap:0}
+  .phone{width:100%;height:100%;max-width:none;border:0;border-radius:0;box-shadow:none;
+    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .top{grid-column:1/-1;grid-row:1;min-height:64px;padding-inline:20px 24px}
+  .top h2.sys{font-size:17px}
+  .tabbar{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:2px;width:220px;padding:20px 12px;border-top:0;border-right:3px double var(--line)}
+  .tabbar button{flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 14px;font-size:14px;border-radius:3px}
+  .tabbar button:hover{background:var(--s2);color:var(--fg)}
+  .tabbar button[aria-current="page"]{background:var(--s2);box-shadow:inset 3px 0 0 var(--acc)}
+  .scroll{grid-column:2;grid-row:2;padding-block:28px 96px;padding-inline:max(32px, calc((100% - 920px) / 2))}
+  .auth{grid-column:1/-1;grid-row:1/-1;padding-inline:max(32px, calc((100% - 440px) / 2));justify-content:center}
+  .top ~ .auth{grid-row:2}
+  .hero-auth{flex:none;min-height:0}
+  .fab{right:32px;bottom:28px}
+  .toast{left:auto;right:32px;bottom:28px;width:380px}
+  .ov{align-items:center;justify-content:center;padding:32px}
+  .sheet{max-width:560px;max-height:85%;border-radius:6px;border:1px solid var(--line);border-top:3px double var(--line)}
+  .grade2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .grade2>.h-sec,.grade2>.empty{grid-column:1/-1}
+  .gal{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .dicepad{grid-template-columns:repeat(8,1fr)}
+  .scroll.ficha{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px 40px;align-items:start;padding-inline:max(32px, calc((100% - 1120px) / 2))}
+  .fesq{position:sticky;top:0}
+  .ftabs{top:-28px}
+  .ftabs .pills{margin-inline:0;padding-inline:0}
+  .attrs{gap:10px}
+}
+</style>
+
+<div id="root"><div class="boot">Carregando o protótipo do Kodice…</div></div>
+
+<script type="module">
+import { html, render, useState, useEffect, useRef, useMemo } from 'https://cdn.jsdelivr.net/npm/htm@3.1.1/preact/standalone.module.js';
+
+/* =====================================================================
+   Utilidades
+   ===================================================================== */
+const uid = () => Math.random().toString(36).slice(2, 9);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const norm = s => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const sinal = n => (n >= 0 ? '+' : '−') + Math.abs(n);
+const MIN = 6e4, DIA = 864e5;
+const rel = t => { const d = Date.now() - t; if (d < MIN) return 'agora'; if (d < 60 * MIN) return `há ${Math.floor(d / MIN)} min`; if (d < DIA) return `há ${Math.floor(d / 36e5)} h`; return new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }); };
+const LS = 'kodice-prototipo-v2';
+const lsGet = () => { try { return JSON.parse(localStorage.getItem(LS)); } catch (e) { return null; } };
+const lsSet = v => { try { localStorage.setItem(LS, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const corDoNome = n => { let h = 0; for (const c of n || '') h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 45% 42%)`; };
+const iniciais = n => (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('');
+const svgUri = s => 'data:image/svg+xml;utf8,' + encodeURIComponent(s);
+
+/* destaca o termo buscado sem depender de acentos */
+function destacar(texto, termo) {
+  if (!termo) return texto;
+  const t = norm(termo); let n = '';
+  for (const ch of texto) n += norm(ch)[0] || ' ';
+  const out = []; let i = 0, k;
+  while ((k = n.indexOf(t, i)) !== -1) { out.push(texto.slice(i, k)); out.push(html`<mark>${texto.slice(k, k + t.length)}</mark>`); i = k + t.length; }
+  out.push(texto.slice(i)); return out;
+}
+
+/* markdown mínimo (texto já escapado) */
+function md(t) {
+  const esc = (t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const inl = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
+  let out = '', ul = false;
+  for (const l of esc.split('\n')) {
+    if (/^- /.test(l)) { if (!ul) { out += '<ul>'; ul = true; } out += '<li>' + inl(l.slice(2)) + '</li>'; continue; }
+    if (ul) { out += '</ul>'; ul = false; }
+    if (/^## /.test(l)) out += '<h4>' + inl(l.slice(3)) + '</h4>';
+    else if (/^# /.test(l)) out += '<h3>' + inl(l.slice(2)) + '</h3>';
+    else if (l.trim()) out += '<p>' + inl(l) + '</p>';
+  }
+  return out + (ul ? '</ul>' : '');
+}
+
+/* =====================================================================
+   @kodice/dice — motor de rolagem (NdX, kh/kl, +/−)
+   ===================================================================== */
+function rnd(f) { const a = new Uint32Array(1), lim = Math.floor(0x100000000 / f) * f; let x; do { crypto.getRandomValues(a); x = a[0]; } while (x >= lim); return (x % f) + 1; }
+function rolarExpr(expr) {
+  const s = String(expr).replace(/\s+/g, '').toLowerCase();
+  if (!s) throw new Error('Digite uma expressão, por exemplo 2d6+3.');
+  const re = /([+-])?(?:(\d*)d(\d+|%)(?:(kh|kl)(\d*))?|(\d+))/y;
+  let pos = 0, total = 0; const termos = [];
+  while (pos < s.length) {
+    re.lastIndex = pos; const m = re.exec(s);
+    if (!m || !m[0] || (termos.length && !m[1])) throw new Error(`Não entendi a partir de “${s.slice(pos)}” (posição ${pos + 1}).`);
+    const sg = m[1] === '-' ? -1 : 1;
+    if (m[6] !== undefined) { const v = +m[6]; termos.push({ sg, c: v }); total += sg * v; }
+    else {
+      const n = m[2] ? +m[2] : 1, f = m[3] === '%' ? 100 : +m[3];
+      if (n < 1 || n > 100) throw new Error('Use de 1 a 100 dados por termo.');
+      if (f < 2 || f > 1000) throw new Error('Um dado precisa ter de 2 a 1000 faces.');
+      const r = Array.from({ length: n }, () => ({ v: rnd(f), on: true }));
+      if (m[4]) { const k = clamp(+m[5] || 1, 1, n); const ord = r.map((_, i) => i).sort((a, b) => m[4] === 'kh' ? r[b].v - r[a].v : r[a].v - r[b].v); r.forEach(x => x.on = false); ord.slice(0, k).forEach(i => r[i].on = true); }
+      const sub = r.filter(x => x.on).reduce((a, x) => a + x.v, 0);
+      termos.push({ sg, n, f, r, sub }); total += sg * sub;
+    }
+    pos = re.lastIndex;
+  }
+  return { expr: s, termos, total };
+}
+const validar = e => { try { rolarExpr(e); return ''; } catch (x) { return x.message; } };
+const resumoDados = r => r.termos.map(t => t.r ? `[${t.r.map(x => x.on ? x.v : '~' + x.v).join(',')}]` : sinal(t.sg * t.c)).join(' ');
+
+/* =====================================================================
+   system-ordem-paranormal — regras como DADOS (validar no refinamento)
+   ===================================================================== */
+const ATR = [
+  { k: 'agi', n: 'Agilidade', s: 'AGI' }, { k: 'for', n: 'Força', s: 'FOR' }, { k: 'int', n: 'Intelecto', s: 'INT' },
+  { k: 'pre', n: 'Presença', s: 'PRE' }, { k: 'vig', n: 'Vigor', s: 'VIG' }];
+const PERICIAS = [
+  ['acrobacia', 'Acrobacia', 'agi'], ['adestramento', 'Adestramento', 'pre', 1], ['artes', 'Artes', 'pre', 1], ['atletismo', 'Atletismo', 'for'],
+  ['atualidades', 'Atualidades', 'int'], ['ciencias', 'Ciências', 'int', 1], ['crime', 'Crime', 'agi', 1], ['diplomacia', 'Diplomacia', 'pre'],
+  ['enganacao', 'Enganação', 'pre'], ['fortitude', 'Fortitude', 'vig'], ['furtividade', 'Furtividade', 'agi'], ['iniciativa', 'Iniciativa', 'agi'],
+  ['intimidacao', 'Intimidação', 'pre'], ['intuicao', 'Intuição', 'pre'], ['investigacao', 'Investigação', 'int'], ['luta', 'Luta', 'for'],
+  ['medicina', 'Medicina', 'int'], ['ocultismo', 'Ocultismo', 'int', 1], ['percepcao', 'Percepção', 'pre'], ['pilotagem', 'Pilotagem', 'agi', 1],
+  ['pontaria', 'Pontaria', 'agi'], ['profissao', 'Profissão', 'int', 1], ['reflexos', 'Reflexos', 'agi'], ['religiao', 'Religião', 'pre', 1],
+  ['sobrevivencia', 'Sobrevivência', 'int'], ['tatica', 'Tática', 'int', 1], ['tecnologia', 'Tecnologia', 'int', 1], ['vontade', 'Vontade', 'pre'],
+].map(([k, n, a, so]) => ({ k, n, a, so: !!so }));
+const PER = Object.fromEntries(PERICIAS.map(p => [p.k, p]));
+const GRAUS = [{ v: 0, n: 'Destreinado' }, { v: 5, n: 'Treinado' }, { v: 10, n: 'Veterano' }, { v: 15, n: 'Expert' }];
+const CLASSES = {
+  combatente: { n: 'Combatente', pv: [20, 4], pe: [2, 2], san: [12, 3], fixas: [], pares: [['luta', 'pontaria'], ['fortitude', 'reflexos']], livres: 1, trilhas: ['Aniquilador', 'Comandante de Campo', 'Guerreiro', 'Operações Especiais', 'Tropa de Choque'], resumo: 'Linha de frente. Mais PV, menos SAN.' },
+  especialista: { n: 'Especialista', pv: [16, 3], pe: [3, 3], san: [16, 4], fixas: [], pares: [], livres: 7, trilhas: ['Atirador de Elite', 'Infiltrador', 'Médico de Campo', 'Negociador', 'Técnico'], resumo: 'Perito em perícias. Equilibrado.' },
+  ocultista: { n: 'Ocultista', pv: [12, 2], pe: [4, 4], san: [20, 5], fixas: ['ocultismo', 'vontade'], pares: [], livres: 3, trilhas: ['Conduíte', 'Flagelador', 'Graduado', 'Intuitivo', 'Lâmina Paranormal'], resumo: 'Usa rituais. Mais PE e SAN, menos PV.' },
+};
+const ORIGENS = [
+  ['academico', 'Acadêmico', 'ciencias', 'investigacao'], ['agente-saude', 'Agente de Saúde', 'intuicao', 'medicina'], ['artista', 'Artista', 'artes', 'enganacao'],
+  ['atleta', 'Atleta', 'acrobacia', 'atletismo'], ['criminoso', 'Criminoso', 'crime', 'furtividade'], ['cultista', 'Cultista Arrependido', 'ocultismo', 'religiao'],
+  ['engenheiro', 'Engenheiro', 'profissao', 'tecnologia'], ['investigador', 'Investigador', 'investigacao', 'percepcao'], ['lutador', 'Lutador', 'luta', 'reflexos'],
+  ['militar', 'Militar', 'pontaria', 'tatica'], ['policial', 'Policial', 'percepcao', 'pontaria'], ['religioso', 'Religioso', 'religiao', 'vontade'],
+  ['teorico', 'Teórico da Conspiração', 'investigacao', 'ocultismo'], ['ti', 'T.I.', 'investigacao', 'tecnologia'], ['universitario', 'Universitário', 'atualidades', 'investigacao'],
+].map(([k, n, a, b]) => ({ k, n, per: [a, b] }));
+const ORI = Object.fromEntries(ORIGENS.map(o => [o.k, o]));
+const ELEMENTOS = { sangue: ['Sangue', '#c8323e'], morte: ['Morte', '#4b4656'], conhecimento: ['Conhecimento', '#d9a520'], energia: ['Energia', '#9550d8'], medo: ['Medo', '#e9e7f0'] };
+const CUSTO_CIRCULO = { 1: 1, 2: 3, 3: 6, 4: 10 };
+const NEX_LISTA = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 99];
+const LEMBRETES_NEX = { 10: 'Escolher trilha', 20: 'Aumento de atributo', 35: 'Grau de treinamento', 50: 'Aumento de atributo', 70: 'Grau de treinamento', 80: 'Aumento de atributo', 95: 'Aumento de atributo' };
+const PATENTES = ['Recruta', 'Operador', 'Agente especial', 'Oficial de operações', 'Agente de elite'];
+
+const nivel = nex => nex >= 99 ? 20 : Math.max(1, Math.round(nex / 5));
+function derivar(f) {
+  const c = CLASSES[f.classe], a = f.atributos, l = nivel(f.nex), aj = f.ajustes || {};
+  const carga = f.itens.reduce((s, i) => s + (+i.espaco || 0) * (+i.qtd || 1), 0);
+  return {
+    pv: c.pv[0] + a.vig + (l - 1) * (c.pv[1] + a.vig) + (+aj.pv || 0),
+    pe: c.pe[0] + a.pre + (l - 1) * (c.pe[1] + a.pre) + (+aj.pe || 0),
+    san: c.san[0] + (l - 1) * c.san[1] + (+aj.san || 0),
+    defesa: 10 + a.agi + (+aj.defesa || 0), desloc: 9, peTurno: l,
+    cargaMax: a.for === 0 ? 2 : a.for * 5, carga,
+  };
+}
+const dadosDe = v => v >= 1 ? `${v}d20kh1` : `${2 - v}d20kl1`;
+
+/* SystemDefinition do núcleo: só o OP está ativo; os demais declaram apenas identidade */
+const SISTEMAS = [
+  { id: 'ordem-paranormal', nome: 'Ordem Paranormal RPG', sub: 'Investigação e horror paranormal · d20', tema: 'ficha-de-agente', cor: '#d9574f', arte: 'sigilo' },
+  { id: 'dnd5e', nome: 'Dungeons & Dragons 5e', sub: 'Fantasia heroica · conteúdo SRD 5.1', cor: '#e2763d', tema: 'kodice', arte: 'icosa' },
+  { id: 'coc7', nome: 'O Chamado de Cthulhu', sub: 'Horror cósmico · d100', cor: '#3fb5a0', tema: 'kodice', arte: 'ondas' },
+  { id: 't20', nome: 'Tormenta20', sub: 'Fantasia épica nacional · d20', cor: '#d8a23c', tema: 'kodice', arte: 'raio' },
+];
+const SYS = Object.fromEntries(SISTEMAS.map(s => [s.id, s]));
+
+
+/* =====================================================================
+   Arte gerada (sem imagens externas)
+   ===================================================================== */
+function arte(tipo, cor, h) {
+  const bg = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 14% 34%)"/><stop offset="1" stop-color="hsl(${h + 30} 16% 9%)"/></linearGradient></defs><rect width="300" height="300" fill="url(#g)"/>`;
+  const corpo = {
+    retrato: `<circle cx="150" cy="122" r="52" fill="${cor}" opacity=".85"/><path d="M48 300c8-70 52-104 102-104s94 34 102 104z" fill="${cor}" opacity=".7"/><circle cx="150" cy="122" r="80" fill="none" stroke="${cor}" stroke-opacity=".25" stroke-width="2"/>`,
+    mapa: `<g fill="none" stroke="${cor}" stroke-width="3" opacity=".85"><rect x="40" y="40" width="220" height="220"/><path d="M40 130h120v130M160 40v60h100M200 100v90h60M100 130v-40"/><path d="M118 196h22M210 150h0"/></g><circle cx="210" cy="230" r="9" fill="#e5534b"/><path d="M60 280h40" stroke="${cor}" stroke-width="2"/>`,
+    simbolo: `<g fill="none" stroke="${cor}" stroke-width="4"><circle cx="150" cy="150" r="90"/><circle cx="150" cy="150" r="58" stroke-dasharray="6 8"/><path d="M150 60l78 135H72z"/><path d="M150 108v84M108 150h84" stroke-width="2"/></g>`,
+    rua: `<rect y="190" width="300" height="110" fill="#000" opacity=".35"/><g fill="${cor}" opacity=".75"><rect x="30" y="90" width="50" height="110"/><rect x="95" y="60" width="60" height="140"/><rect x="170" y="110" width="40" height="90"/><rect x="225" y="80" width="50" height="120"/></g><circle cx="240" cy="45" r="16" fill="#f3efe0" opacity=".8"/>`,
+  }[tipo];
+  return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">${bg}${corpo}</svg>`);
+}
+
+/* =====================================================================
+   Dados de exemplo
+   ===================================================================== */
+function novaFicha(o) {
+  return Object.assign({ id: uid(), systemId: 'ordem-paranormal', jogador: '', trilha: '', patente: 'Recruta', nex: 5, atributos: { agi: 1, for: 1, int: 1, pre: 1, vig: 1 }, pericias: {}, ajustes: { pv: 0, pe: 0, san: 0, defesa: 0 }, ataques: [], rituais: [], itens: [], habilidades: [], aparencia: '', historia: '', retrato: null, compart: [], arquivada: false, nexHist: [], em: Date.now() }, o);
+}
+function seed() {
+  const now = Date.now();
+  const f1 = novaFicha({
+    id: 'c1', ownerId: 'u1', nome: 'Dante Moreira', jogador: 'Ana', classe: 'combatente', origem: 'militar', trilha: 'Aniquilador', patente: 'Operador', nex: 35,
+    atributos: { agi: 2, for: 3, int: 1, pre: 1, vig: 2 }, pericias: { luta: 10, pontaria: 5, tatica: 5, fortitude: 5, atletismo: 5, percepcao: 5, iniciativa: 5 },
+    ataques: [{ id: 'a1', nome: 'Machadinha', per: 'luta', bonus: 0, dano: '1d6+3', crit: 19, mult: 3 }, { id: 'a2', nome: 'Pistola', per: 'pontaria', bonus: 0, dano: '1d12', crit: 18, mult: 2 }],
+    itens: [{ id: 'i1', nome: 'Pistola', cat: 'I', espaco: 1, qtd: 1 }, { id: 'i2', nome: 'Machadinha', cat: '0', espaco: 1, qtd: 1 }, { id: 'i3', nome: 'Proteção leve', cat: 'I', espaco: 2, qtd: 1 }, { id: 'i4', nome: 'Lanterna tática', cat: 'I', espaco: 1, qtd: 1 }, { id: 'i5', nome: 'Munição curta', cat: '0', espaco: 1, qtd: 2 }],
+    habilidades: [{ id: 'h1', nome: 'Ataque Especial', fonte: 'Classe', custo: 2, desc: 'Gasto PE para melhorar um ataque (minha anotação).' }, { id: 'h2', nome: 'Para Bellum', fonte: 'Origem', custo: 0, desc: 'Anotação do jogador.' }],
+    ajustes: { pv: 0, pe: 0, san: 0, defesa: 5 }, aparencia: 'Cicatriz no queixo, jaqueta militar surrada.', historia: 'Ex-sargento. Entrou para a Ordem depois do incidente na Mansão Kurz.',
+    retrato: 'g1', compart: [{ userId: 'u2', nivel: 'editor' }], em: now - 25 * MIN,
+  });
+  f1.atual = { pv: 41, pe: 15, san: 27 };
+  const f2 = novaFicha({
+    id: 'c2', ownerId: 'u1', nome: 'Iris Sato', jogador: 'Ana', classe: 'ocultista', origem: 'teorico', trilha: 'Graduado', patente: 'Recruta', nex: 20,
+    atributos: { agi: 1, for: 0, int: 3, pre: 3, vig: 1 }, pericias: { investigacao: 5, ocultismo: 10, vontade: 5, ciencias: 5, intuicao: 5, tecnologia: 5, percepcao: 5 },
+    rituais: [{ id: 'r1', nome: 'Compreensão Paranormal', el: 'conhecimento', circ: 1, desc: 'Minha anotação sobre o ritual.' }, { id: 'r2', nome: 'Eletrocussão', el: 'energia', circ: 1, desc: '' }, { id: 'r3', nome: 'Decadência', el: 'morte', circ: 1, desc: '' }],
+    itens: [{ id: 'i6', nome: 'Grimório de anotações', cat: '0', espaco: 1, qtd: 1 }], retrato: 'g3', em: now - 2 * DIA,
+  });
+  f2.atual = { pv: 22, pe: 26, san: 31 };
+  const f3 = novaFicha({ id: 'c3', ownerId: 'u2', nome: 'Marta Kovač', jogador: 'Lucas', classe: 'especialista', origem: 'agente-saude', trilha: 'Médico de Campo', nex: 50, patente: 'Agente especial', atributos: { agi: 2, for: 1, int: 3, pre: 2, vig: 2 }, pericias: { medicina: 15, intuicao: 10, investigacao: 10, percepcao: 5, furtividade: 5, diplomacia: 5, tecnologia: 5, ciencias: 5, reflexos: 5 }, compart: [{ userId: 'u1', nivel: 'leitor' }], em: now - 3 * DIA });
+  f3.atual = { pv: 50, pe: 30, san: 40 };
+  return {
+    v: 2, sessao: null, ultimo: 'ordem-paranormal', rascunho: null, favoritos: ['ordem-paranormal'],
+    prefs: { tema: 'claro', animacao: true, vibrar: true, ultimoSistema: true },
+    favRolagens: [{ id: 'fr1', nome: 'Dano da escopeta', expr: '4d6' }, { id: 'fr2', nome: 'Iniciativa do grupo', expr: '2d20kh1+5' }],
+    audit: [{ em: now - 5 * DIA, txt: 'Ana Lima suspendeu Rafael Nunes' }],
+    db: {
+      users: [
+        { id: 'u1', nome: 'Ana Lima', usuario: 'ana_lima', email: 'ana@exemplo.com', papel: 'admin', status: 'ativo', bio: 'Mestre às sextas, jogadora aos domingos.', desde: now - 260 * DIA, verificado: true, foto: null },
+        { id: 'u2', nome: 'Lucas Prado', usuario: 'lucas_mestre', email: 'lucas@exemplo.com', papel: 'user', status: 'ativo', desde: now - 120 * DIA },
+        { id: 'u3', nome: 'Bia Torres', usuario: 'bia_t', email: 'bia@exemplo.com', papel: 'user', status: 'ativo', desde: now - 90 * DIA },
+        { id: 'u4', nome: 'Rafael Nunes', usuario: 'rafa', email: 'rafa@exemplo.com', papel: 'user', status: 'suspenso', desde: now - 60 * DIA },
+        { id: 'u5', nome: 'Carla Dias', usuario: 'carla', email: 'carla@exemplo.com', papel: 'user', status: 'ativo', desde: now - 10 * DIA },
+      ],
+      sistemas: { 'ordem-paranormal': 'ativo', dnd5e: 'em_breve', coc7: 'em_breve', t20: 'em_breve' },
+      fichas: [f1, f2, f3],
+      notas: [
+        { id: 'n1', ownerId: 'u1', systemId: 'ordem-paranormal', fichaId: 'c1', titulo: 'Sessão 3: porão da Mansão Kurz', tags: ['sessão', 'pista'], fixada: true, texto: '## Resumo\n- Achamos o **diário** do caseiro atrás da caldeira.\n- Símbolo pintado com sangue na parede norte.\n- O delegado Arantes *mentiu* sobre a data do desaparecimento.\n\n## Pendências\n- Comparar o símbolo com o grimório da Iris.', em: now - 1 * DIA },
+        { id: 'n2', ownerId: 'u1', systemId: 'ordem-paranormal', fichaId: null, titulo: 'NPC: Delegado Arantes', tags: ['npc'], fixada: false, texto: '## Aparência\nBigode grisalho, sempre de óculos escuros.\n\n## Motivação\nEsconder algo sobre 2019.', em: now - 2 * DIA },
+        { id: 'n3', ownerId: 'u1', systemId: 'ordem-paranormal', fichaId: 'c2', titulo: 'Rituais que a Iris quer aprender', tags: ['personagem'], fixada: false, texto: '- Algo de Conhecimento para ler o diário\n- Proteção contra Sangue', em: now - 4 * DIA },
+      ],
+      imagens: [
+        { id: 'g1', ownerId: 'u1', systemId: 'ordem-paranormal', fichaId: 'c1', src: arte('retrato', '#e4d6b4', 30), legenda: 'Dante, foto do crachá', em: now - 6 * DIA },
+        { id: 'g2', ownerId: 'u1', systemId: 'ordem-paranormal', fichaId: null, src: arte('mapa', '#e6dfc8', 30), legenda: 'Planta do porão da Mansão Kurz', em: now - 1 * DIA },
+        { id: 'g3', ownerId: 'u1', systemId: 'ordem-paranormal', fichaId: 'c2', src: arte('retrato', '#d9cbb0', 220), legenda: 'Iris', em: now - 8 * DIA },
+        { id: 'g4', ownerId: 'u1', systemId: 'ordem-paranormal', fichaId: null, src: arte('simbolo', '#b3262f', 35), legenda: 'Símbolo da parede norte', em: now - 1 * DIA },
+        { id: 'g5', ownerId: 'u1', systemId: 'ordem-paranormal', fichaId: null, src: arte('rua', '#3c4258', 220), legenda: 'Rua da delegacia, 23h', em: now - 3 * DIA },
+      ],
+      rolagens: [
+        { id: 'r1', userId: 'u1', systemId: 'ordem-paranormal', fichaId: 'c1', label: 'Percepção', expr: '1d20kh1+5', dados: '[14] +5', total: 19, em: now - 40 * MIN },
+        { id: 'r2', userId: 'u1', systemId: 'ordem-paranormal', fichaId: 'c1', label: 'Machadinha (ataque)', expr: '3d20kh1+10', dados: '[~4,17,~9] +10', total: 27, em: now - 38 * MIN },
+        { id: 'r3', userId: 'u1', systemId: 'ordem-paranormal', fichaId: null, label: 'Rolagem livre', expr: '2d6', dados: '[3,5]', total: 8, em: now - 2 * DIA },
+      ],
+    },
+  };
+}
+
+/* =====================================================================
+   Ícones
+   ===================================================================== */
+const IC = {
+  back: 'M15 18l-6-6 6-6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', search: 'M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zM21 21l-5.2-5.2',
+  ficha: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6', dado: 'M4 4h16v16H4zM8.5 8.5h.01M15.5 15.5h.01M15.5 8.5h.01M8.5 15.5h.01M12 12h.01',
+  nota: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4', imagem: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01', share: 'M16 6l-4-4-4 4M12 2v13M5 12v8h14v-8',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4', star: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', pin: 'M9 3h6l-1 6 4 4H6l4-4zM12 13v8', check: 'M5 12l5 5 9-10', x: 'M6 6l12 12M18 6L6 18',
+  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6', more: 'M5 12h.01M12 12h.01M19 12h.01',
+  upload: 'M12 16V4M7 9l5-5 5 5M4 20h16', logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', copy: 'M8 8h12v12H8zM4 16V4h12', up: 'M12 19V5M5 12l7-7 7 7',
+  next: 'M9 6l6 6-6 6', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+};
+const Icon = ({ n, s = 20, w = 1.8 }) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=${w} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${IC[n]}/></svg>`;
+const Logo = ({ s = 28 }) => html`<svg width=${s} height=${s} viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4h17a3 3 0 0 1 3 3v21H9a3 3 0 0 1-3-3z"/><path d="M6 25a3 3 0 0 1 3-3h17"/><path d="M16 8l5 6-5 5-5-5z" fill="currentColor" fill-opacity=".25"/></svg>`;
+function SysArt({ tipo, s = 38 }) {
+  const p = {
+    sigilo: html`<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10" stroke-dasharray="3 3"/><path d="M24 7l14.7 25.5H9.3z"/><circle cx="24" cy="24" r="2" fill="currentColor"/>`,
+    icosa: html`<path d="M24 5l16 9.5v19L24 43 8 33.5v-19z"/><path d="M24 13l9 15.5H15z"/><path d="M24 5v8M8 14.5l7 14M40 14.5l-7 14M15 28.5L24 43l9-14.5"/>`,
+    ondas: html`<path d="M6 18c6-6 12 6 18 0s12 6 18 0M6 26c6-6 12 6 18 0s12 6 18 0M6 34c6-6 12 6 18 0s12 6 18 0"/><circle cx="24" cy="10" r="3"/>`,
+    raio: html`<circle cx="24" cy="24" r="18"/><path d="M27 8L15 27h9l-3 13 12-19h-9z"/>`,
+  }[tipo];
+  return html`<svg width=${s} height=${s} viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+}
+const Avatar = ({ u, s = 40 }) => html`<span class="avatar" style=${{ width: s + 'px', height: s + 'px', fontSize: s * .38 + 'px', background: u.foto ? `center/cover url("${u.foto}")` : corDoNome(u.nome) }} aria-hidden="true">${u.foto ? '' : iniciais(u.nome)}</span>`;
+function Retrato({ f, imgs, s = 52 }) {
+  const im = f.retrato && imgs.find(i => i.id === f.retrato);
+  return html`<span class="portrait" style=${{ width: s + 'px', height: s + 'px', backgroundImage: im ? `url("${im.src}")` : 'none', fontSize: s * .34 + 'px' }} aria-hidden="true">${im ? '' : iniciais(f.nome)}</span>`;
+}
+
+/* =====================================================================
+   Componentes base
+   ===================================================================== */
+function Sheet({ titulo, fechar, children }) {
+  useEffect(() => { const k = e => e.key === 'Escape' && fechar(); addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
+  return html`<div class="ov" onClick=${e => e.target === e.currentTarget && fechar()}>
+    <div class="sheet" role="dialog" aria-modal="true" aria-label=${titulo}>
+      <div class="sheet-h"><h3>${titulo}</h3><button class="ib" aria-label="Fechar" onClick=${fechar}><${Icon} n="x"/></button></div>
+      <div class="sheet-b">${children}</div>
+    </div></div>`;
+}
+const Field = ({ rot, children, dica, erro }) => html`<label class="field"><span>${rot}</span>${children}${erro ? html`<span class="hint bad">${erro}</span>` : dica ? html`<span class="hint">${dica}</span>` : null}</label>`;
+const Switch = ({ rot, on, set, sub }) => html`<button class="switch" role="switch" aria-checked=${on ? 'true' : 'false'} onClick=${() => set(!on)}><span><span style="display:block;font-weight:500">${rot}</span>${sub && html`<span class="hint">${sub}</span>`}</span><i></i></button>`;
+const Seg = ({ val, set, ops, rot }) => html`<div class="seg" role="group" aria-label=${rot}>${ops.map(([v, l]) => html`<button aria-pressed=${val === v ? 'true' : 'false'} onClick=${() => set(v)}>${l}</button>`)}</div>`;
+const Pills = ({ val, set, ops, rot }) => html`<div class="pills" role="group" aria-label=${rot}>${ops.map(([v, l]) => html`<button aria-pressed=${val === v ? 'true' : 'false'} onClick=${() => set(v)}>${l}</button>`)}</div>`;
+const Stepper = ({ v, set, min = -99, max = 99, rot }) => html`<span class="stepper" role="group" aria-label=${rot}><button aria-label=${'Diminuir ' + rot} disabled=${v <= min} onClick=${() => set(v - 1)}><${Icon} n="minus" s=${16}/></button><b>${v}</b><button aria-label=${'Aumentar ' + rot} disabled=${v >= max} onClick=${() => set(v + 1)}><${Icon} n="plus" s=${16}/></button></span>`;
+const Busca = ({ v, set, ph }) => html`<div class="search"><${Icon} n="search" s=${18}/><input class="input" type="search" placeholder=${ph} aria-label=${ph} value=${v} onInput=${e => set(e.target.value)}/></div>`;
+const Top = ({ titulo, voltar, sys, children }) => html`<header class="top">
+  ${voltar ? html`<button class="ib" aria-label="Voltar" onClick=${voltar}><${Icon} n="back"/></button>` : html`<span class="logo" style="padding-left:6px"><${Logo} s=${24}/></span>`}
+  <h2 class=${sys ? 'sys' : ''}>${titulo}</h2>${children}</header>`;
+
+/* =====================================================================
+   Telas de autenticação (M1)
+   ===================================================================== */
+function BoasVindas({ c }) {
+  return html`<div class="auth">
+    <div class="logo"><${Logo}/><b>KODICE</b></div>
+    <div class="hero-auth" style="position:relative">
+      <span class="carimbo" style="top:6px" aria-hidden="true">ACESSO RESTRITO</span>
+      <div class="sysmarks">${SISTEMAS.map(s => html`<span style=${{ color: s.cor }} title=${s.nome}><${SysArt} tipo=${s.arte} s=${26}/></span>`)}</div>
+      <h1>Suas fichas de RPG, prontas na mesa.</h1>
+      <p>Crie personagens, role testes com um toque e guarde anotações e imagens de cada campanha.</p>
+    </div>
+    <div class="list">
+      <button class="btn pri full" onClick=${() => c.go('cadastro')}>Criar conta</button>
+      <button class="btn full" onClick=${() => c.go('entrar')}>Já tenho conta</button>
+      <div class="btns"><button class="btn sm" disabled title="Em breve">Google · em breve</button><button class="btn sm" disabled title="Em breve">Discord · em breve</button></div>
+    </div>
+    <p class="note-proto">Protótipo: os dados ficam só neste navegador. Use qualquer e-mail para entrar.</p>
+  </div>`;
+}
+function Entrar({ c }) {
+  const [email, setEmail] = useState('ana@exemplo.com'), [senha, setSenha] = useState('ordem123'), [ver, setVer] = useState(false), [manter, setManter] = useState(true), [erro, setErro] = useState('');
+  const ok = e => { e.preventDefault(); if (senha === 'errada') return setErro('E-mail ou senha incorretos.'); c.login('u1'); };
+  return html`<${Top} titulo="Entrar" voltar=${() => c.go('boas-vindas')}/>
+  <form class="auth" onSubmit=${ok}>
+    <${Field} rot="E-mail"><input id="l-email" class="input" type="email" autocomplete="username" value=${email} onInput=${e => setEmail(e.target.value)}/><//>
+    <${Field} rot="Senha" erro=${erro} dica="No protótipo, a senha “errada” simula uma falha.">
+      <div class="row"><input id="l-senha" class=${'input grow' + (erro ? ' err' : '')} type=${ver ? 'text' : 'password'} autocomplete="current-password" value=${senha} onInput=${e => { setSenha(e.target.value); setErro(''); }}/>
+      <button type="button" class="ib" aria-label=${ver ? 'Ocultar senha' : 'Mostrar senha'} onClick=${() => setVer(!ver)}><${Icon} n="eye"/></button></div>
+    <//>
+    <${Switch} rot="Manter conectado" sub="Por até 30 dias neste aparelho" on=${manter} set=${setManter}/>
+    <button class="btn pri full" type="submit">Entrar</button>
+    <button type="button" class="btn ghost" onClick=${() => c.go('esqueci')}>Esqueci minha senha</button>
+  </form>`;
+}
+function Cadastro({ c }) {
+  const [d, setD] = useState({ nome: '', email: '', senha: '', conf: '', termos: false });
+  const s = k => e => setD({ ...d, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const r = [[d.senha.length >= 8, '8 ou mais caracteres'], [/[a-z]/i.test(d.senha), 'Uma letra'], [/\d/.test(d.senha), 'Um número']];
+  const emUso = c.st.db.users.some(u => u.email.toLowerCase() === d.email.trim().toLowerCase());
+  const valido = d.nome.trim() && /\S+@\S+\.\S+/.test(d.email) && !emUso && r.every(x => x[0]) && d.senha === d.conf && d.termos;
+  const criar = e => { e.preventDefault(); if (!valido) return; c.criarConta(d); };
+  return html`<${Top} titulo="Criar conta" voltar=${() => c.go('boas-vindas')}/>
+  <form class="auth" onSubmit=${criar}>
+    <${Field} rot="Nome"><input id="c-nome" class="input" autocomplete="name" value=${d.nome} onInput=${s('nome')}/><//>
+    <${Field} rot="E-mail" erro=${emUso ? 'Este e-mail já está em uso.' : ''}><input id="c-email" class=${'input' + (emUso ? ' err' : '')} type="email" autocomplete="email" value=${d.email} onInput=${s('email')}/><//>
+    ${emUso && html`<button type="button" class="btn ghost" onClick=${() => c.go('entrar')}>Entrar com este e-mail</button>`}
+    <${Field} rot="Senha"><input id="c-senha" class="input" type="password" autocomplete="new-password" value=${d.senha} onInput=${s('senha')}/><//>
+    <div class="rules">${r.map(([ok, t]) => html`<span class=${'hint ' + (ok ? 'ok' : '')}>${ok ? '✓' : '○'} ${t}</span>`)}</div>
+    <${Field} rot="Confirmar senha" erro=${d.conf && d.conf !== d.senha ? 'As senhas não são iguais.' : ''}><input id="c-conf" class="input" type="password" autocomplete="new-password" value=${d.conf} onInput=${s('conf')}/><//>
+    <label class="row"><input id="c-termos" type="checkbox" checked=${d.termos} onChange=${s('termos')} style="width:20px;height:20px;accent-color:var(--acc)"/><span>Li e aceito os termos de uso e a política de privacidade</span></label>
+    <button class="btn pri full" type="submit" disabled=${!valido}>Criar conta</button>
+  </form>`;
+}
+function Esqueci({ c }) {
+  const [email, setEmail] = useState(''), [env, setEnv] = useState(false);
+  return html`<${Top} titulo="Recuperar senha" voltar=${() => c.go('entrar')}/>
+  <form class="auth" onSubmit=${e => { e.preventDefault(); if (/\S+@\S+/.test(email)) setEnv(true); }}>
+    ${env ? html`<div class="card"><b>Confira sua caixa de entrada</b><p class="muted" style="margin:6px 0 0">Se houver uma conta com ${email}, enviamos um link para criar uma nova senha. O link vale por 1 hora.</p></div>
+      <button type="button" class="btn full" onClick=${() => c.go('entrar')}>Voltar para entrar</button>`
+    : html`<p class="muted" style="margin:0">Informe o e-mail da conta. Vamos enviar um link para você criar uma nova senha.</p>
+      <${Field} rot="E-mail"><input id="e-email" class="input" type="email" value=${email} onInput=${e => setEmail(e.target.value)}/><//>
+      <button class="btn pri full" type="submit">Enviar link</button>`}
+  </form>`;
+}
+
+/* =====================================================================
+   Gaveta (M4)
+   ===================================================================== */
+function Gaveta({ c }) {
+  const { st, me } = c;
+  const isAdmin = me.papel === 'admin';
+  const visiveis = SISTEMAS.filter(s => { const v = st.db.sistemas[s.id]; return v !== 'oculto' && (v !== 'beta' || isAdmin) || (isAdmin && v === 'oculto'); });
+  const ordem = [...visiveis].sort((a, b) => (st.favoritos.includes(b.id) - st.favoritos.includes(a.id)));
+  const minhas = id => st.db.fichas.filter(f => f.ownerId === me.id && f.systemId === id && !f.arquivada);
+  const ultimaF = st.db.fichas.filter(f => (f.ownerId === me.id || f.compart.some(x => x.userId === me.id)) && f.systemId === st.ultimo && !f.arquivada).sort((a, b) => b.em - a.em)[0];
+  const sysU = SYS[st.ultimo];
+  return html`<${Top} titulo="Kodice"><button class="ib" aria-label="Abrir perfil" onClick=${() => c.go('perfil')}><${Avatar} u=${me} s=${32}/></button><//>
+  <main class="scroll">
+    <div class="hello"><h1>Olá, ${me.nome.split(' ')[0]}</h1><p>Escolha o sistema da sessão de hoje.</p></div>
+    ${ultimaF && sysU && st.db.sistemas[st.ultimo] === 'ativo' && html`
+      <section class="list"><div class="h-sec"><h3>Continuar jogando</h3></div>
+      <button class="cont" style=${{ '--c': sysU.cor }} onClick=${() => c.abrirFicha(ultimaF.id)}>
+        <${Retrato} f=${ultimaF} imgs=${st.db.imagens} s=${48}/>
+        <span class="grow"><span class="fname ellipsis" style="display:block">${ultimaF.nome}</span><span class="small muted">${sysU.nome} · NEX ${ultimaF.nex}% · editada ${rel(ultimaF.em)}</span></span>
+        <${Icon} n="next" s=${18}/>
+      </button></section>`}
+    <section class="list grade2"><div class="h-sec"><h3>Sistemas</h3></div>
+      ${ordem.map(s => {
+        const status = st.db.sistemas[s.id], aberto = status === 'ativo' || status === 'beta', fav = st.favoritos.includes(s.id);
+        return html`<div style="position:relative" key=${s.id}>
+          <button class="syscard" style=${{ '--c': s.cor }} aria-disabled=${aberto ? 'false' : 'true'} onClick=${() => !aberto ? c.toast(`${s.nome} ainda não está disponível.`) : s.id !== 'ordem-paranormal' ? c.toast(`O módulo de ${s.nome} ainda não existe no protótipo; o status só controla quem vê o cartão.`) : c.abrirSistema(s.id)}>
+            <span class="sysart"><${SysArt} tipo=${s.arte}/></span>
+            <span class="grow" style="padding-right:30px"><span class="sysname" style="display:block">${s.nome}</span><span class="small muted" style="display:block;margin:2px 0 6px">${s.sub}</span>
+              <span class="chips">${status === 'ativo' ? html`<span class="chip">${minhas(s.id).length} ficha${minhas(s.id).length === 1 ? '' : 's'}</span>` : status === 'beta' ? html`<span class="chip warn">Beta</span>` : status === 'oculto' ? html`<span class="chip bad">Oculto (só admin)</span>` : html`<span class="chip">Em breve</span>`}</span></span>
+          </button>
+          <button class=${'ib star' + (fav ? ' on' : '')} aria-label=${fav ? 'Remover dos favoritos' : 'Favoritar sistema'} aria-pressed=${fav ? 'true' : 'false'} style=${fav ? { color: s.cor } : {}} onClick=${() => c.mut(n => { n.favoritos = fav ? n.favoritos.filter(x => x !== s.id) : [...n.favoritos, s.id]; })}><${Icon} n="star" s=${18}/></button>
+        </div>`;
+      })}
+    </section>
+  </main>`;
+}
+
+/* =====================================================================
+   Espaço do sistema: abas (M4-02)
+   ===================================================================== */
+const ABAS = [['fichas', 'Fichas', 'ficha'], ['rolagens', 'Rolagens', 'dado'], ['anotacoes', 'Anotações', 'nota'], ['galeria', 'Galeria', 'imagem']];
+function Sistema({ c }) {
+  const s = SYS[c.nav.sys];
+  const Aba = { fichas: Fichas, rolagens: Rolagens, anotacoes: Notas, galeria: Galeria }[c.nav.aba];
+  return html`<${Top} titulo=${s.nome} sys voltar=${() => c.go('gaveta')}><button class="ib" aria-label="Abrir perfil" onClick=${() => c.go('perfil')}><${Avatar} u=${c.me} s=${32}/></button><//>
+    <${Aba} c=${c}/>
+    <nav class="tabbar" aria-label="Seções do sistema">${ABAS.map(([k, l, i]) => html`<button aria-current=${c.nav.aba === k ? 'page' : 'false'} onClick=${() => c.go('sistema', { aba: k })}><${Icon} n=${i}/>${l}</button>`)}</nav>`;
+}
+
+/* ---------- Fichas (M5-01) ---------- */
+function Fichas({ c }) {
+  const { st, me } = c;
+  const [q, setQ] = useState(''), [ord, setOrd] = useState('recente'), [arq, setArq] = useState(false);
+  const base = st.db.fichas.filter(f => f.systemId === c.nav.sys && norm(f.nome).includes(norm(q)));
+  const sortf = (a, b) => ord === 'nome' ? a.nome.localeCompare(b.nome) : b.em - a.em;
+  const minhas = base.filter(f => f.ownerId === me.id && f.arquivada === arq).sort(sortf);
+  const comp = base.filter(f => f.compart.some(x => x.userId === me.id)).sort(sortf);
+  const Card = f => {
+    const d = derivar(f), dono = st.db.users.find(u => u.id === f.ownerId), sh = f.compart.find(x => x.userId === me.id);
+    return html`<button class="fcard" key=${f.id} onClick=${() => c.abrirFicha(f.id)}>
+      <${Retrato} f=${f} imgs=${st.db.imagens}/>
+      <span class="grow"><span class="row"><span class="fname ellipsis grow">${f.nome}</span><span class="nex">${f.nex}%</span></span>
+        <span class="small muted ellipsis" style="display:block">${CLASSES[f.classe].n}${f.trilha ? ' · ' + f.trilha : ''}${sh ? ` · de ${dono.nome} (${sh.nivel === 'editor' ? 'Editor' : 'Leitor'})` : f.compart.length ? ` · compartilhada com ${f.compart.length}` : ''}</span>
+        <span class="mini" aria-label=${`PV ${f.atual.pv} de ${d.pv}, PE ${f.atual.pe} de ${d.pe}, SAN ${f.atual.san} de ${d.san}`}>
+          ${[['pv', 'var(--pv)'], ['pe', 'var(--pe)'], ['san', 'var(--san)']].map(([k, cor]) => html`<div><i style=${{ width: clamp(f.atual[k] / d[k] * 100, 0, 100) + '%', background: cor }}></i></div>`)}
+        </span></span>
+    </button>`;
+  };
+  return html`<main class="scroll">
+    <${Busca} v=${q} set=${setQ} ph="Buscar ficha pelo nome"/>
+    <div class="row"><div class="grow"><${Seg} rot="Ordenar" val=${ord} set=${setOrd} ops=${[['recente', 'Recentes'], ['nome', 'Nome']]}/></div>
+      <button class=${'btn sm' + (arq ? ' pri' : '')} aria-pressed=${arq ? 'true' : 'false'} onClick=${() => setArq(!arq)}>Arquivadas</button></div>
+    ${c.st.rascunho && !arq && html`<button class="card row" style="text-align:left;color:var(--fg)" onClick=${() => c.go('criar')}><${Icon} n="edit"/><span class="grow"><b>Rascunho: ${c.st.rascunho.nome || 'sem nome'}</b><br/><span class="small muted">Continuar a criação de onde parou</span></span></button>`}
+    <section class="list grade2">
+      ${minhas.length ? minhas.map(Card) : html`<div class="empty"><${Icon} n="ficha" s=${36} w=${1.4}/><b>${arq ? 'Nenhuma ficha arquivada' : q ? 'Nenhuma ficha com esse nome' : 'Nenhuma ficha ainda'}</b>${!arq && !q && html`<span>Crie seu primeiro agente para começar.</span><button class="btn pri" onClick=${() => c.novaFicha()}>Criar primeira ficha</button>`}</div>`}
+    </section>
+    ${comp.length > 0 && !arq && html`<section class="list grade2"><div class="h-sec"><h3>Compartilhadas comigo</h3></div>${comp.map(Card)}</section>`}
+  </main>
+  ${!arq && html`<button class="fab" onClick=${() => c.novaFicha()}><${Icon} n="plus"/>Nova ficha</button>`}`;
+}
+
+/* ---------- Assistente de criação (M5-02) ---------- */
+const PASSOS = ['Conceito', 'Atributos', 'Origem', 'Classe', 'Perícias', 'Revisão'];
+function treinadasDe(r) {
+  const s = new Set(); const o = ORI[r.origem], cl = CLASSES[r.classe];
+  if (o) o.per.forEach(p => s.add(p)); if (cl) { cl.fixas.forEach(p => s.add(p)); (r.pares || []).forEach(p => p && s.add(p)); }
+  (r.livres || []).forEach(p => s.add(p)); return s;
+}
+function Criar({ c }) {
+  const r = c.st.rascunho || { passo: 0, nome: '', jogador: c.me.nome.split(' ')[0], idade: '', atributos: { agi: 1, for: 1, int: 1, pre: 1, vig: 1 }, origem: null, classe: null, pares: [], livres: [] };
+  const set = patch => c.mut(n => { const cur = n.rascunho || r; n.rascunho = { ...cur, ...(typeof patch === 'function' ? patch(cur) : patch) }; });
+  const a = r.atributos, gastos = Object.values(a).reduce((s, v) => s + v - 1, 0), restantes = 4 - gastos, zeros = Object.values(a).filter(v => v === 0).length;
+  const cl = CLASSES[r.classe], lim = cl ? cl.livres + a.int : 0;
+  const fixasSet = new Set([...(ORI[r.origem]?.per || []), ...(cl?.fixas || []), ...(r.pares || []).filter(Boolean)]);
+  const livresOk = (r.livres || []).filter(p => !fixasSet.has(p));
+  const podeAvancar = [r.nome.trim().length > 0, restantes === 0, !!r.origem, !!r.classe, cl && livresOk.length === Math.max(0, lim) && (cl.pares.length === 0 || cl.pares.every((_, i) => r.pares?.[i])), true][r.passo];
+  const sair = () => { c.go('sistema', { aba: 'fichas' }); c.toast('Rascunho salvo. Continue quando quiser.'); };
+  const criar = () => {
+    const tr = treinadasDe({ ...r, livres: livresOk });
+    const f = novaFicha({ ownerId: c.me.id, nome: r.nome.trim(), jogador: r.jogador, classe: r.classe, origem: r.origem, atributos: { ...a }, pericias: Object.fromEntries([...tr].map(p => [p, 5])), aparencia: r.idade ? `Idade: ${r.idade}` : '' });
+    const d = derivar(f); f.atual = { pv: d.pv, pe: d.pe, san: d.san };
+    c.mut(n => { n.db.fichas.unshift(f); n.rascunho = null; });
+    c.go('ficha', { fichaId: f.id, fab: 'status' }); c.toast(`${f.nome} entrou para a Ordem.`);
+  };
+  const prev = r.classe ? derivar(novaFicha({ classe: r.classe, atributos: a })) : null;
+  let corpo;
+  if (r.passo === 0) corpo = html`
+    <${Field} rot="Nome do personagem *"><input id="w-nome" class="input" value=${r.nome} onInput=${e => set({ nome: e.target.value })} placeholder="Ex.: Joana Albuquerque"/><//>
+    <${Field} rot="Nome do jogador"><input id="w-jog" class="input" value=${r.jogador} onInput=${e => set({ jogador: e.target.value })}/><//>
+    <${Field} rot="Idade"><input id="w-idade" class="input" inputmode="numeric" value=${r.idade} onInput=${e => set({ idade: e.target.value })}/><//>`;
+  if (r.passo === 1) corpo = html`
+    <div class="card row"><span class="grow">Pontos para distribuir</span><b class="mono" style=${{ fontSize: '22px', color: restantes === 0 ? 'var(--ok)' : restantes < 0 ? 'var(--bad)' : 'var(--acc)' }}>${restantes}</b></div>
+    <p class="hint" style="margin:0">Todos começam em 1. Você pode baixar um atributo para 0 e ganhar 1 ponto. Máximo de 3 na criação.</p>
+    <div class="card divide" style="padding-block:4px">${ATR.map(x => html`<div class="row" style="padding:10px 0"><span class="grow"><b>${x.n}</b> <span class="faint small">${x.s}</span></span>
+      <${Stepper} rot=${x.n} v=${a[x.k]} min=${a[x.k] === 1 && zeros >= 1 ? 1 : 0} max=${restantes > 0 ? 3 : a[x.k]} set=${v => set(cur => ({ atributos: { ...cur.atributos, [x.k]: v } }))}/></div>`)}</div>`;
+  if (r.passo === 2) corpo = html`<p class="hint" style="margin:0">A origem dá duas perícias treinadas. Lista parcial: a tabela completa entra no refinamento do M5.</p>
+    <div class="list">${ORIGENS.map(o => html`<button key=${o.k} class="card row" aria-pressed=${r.origem === o.k ? 'true' : 'false'} style=${{ textAlign: 'left', color: 'var(--fg)', borderColor: r.origem === o.k ? 'var(--acc)' : '' }} onClick=${() => set({ origem: o.k, livres: [] })}>
+      <span class="grow"><b>${o.n}</b><br/><span class="small muted">${o.per.map(p => PER[p].n).join(' · ')}</span></span>${r.origem === o.k && html`<span style="color:var(--acc)"><${Icon} n="check"/></span>`}</button>`)}</div>`;
+  if (r.passo === 3) corpo = html`<div class="list">${Object.entries(CLASSES).map(([k, x]) => { const d = derivar(novaFicha({ classe: k, atributos: a })); return html`<button key=${k} class="card" aria-pressed=${r.classe === k ? 'true' : 'false'} style=${{ textAlign: 'left', color: 'var(--fg)', borderColor: r.classe === k ? 'var(--acc)' : '' }} onClick=${() => set({ classe: k, pares: [], livres: [] })}>
+      <div class="row"><b class="fname grow">${x.n}</b>${r.classe === k && html`<span style="color:var(--acc)"><${Icon} n="check"/></span>`}</div>
+      <p class="small muted" style="margin:4px 0 10px">${x.resumo}</p>
+      <div class="chips"><span class="chip" style="color:var(--pv)">PV ${d.pv}</span><span class="chip" style="color:var(--pe)">PE ${d.pe}</span><span class="chip" style="color:var(--san)">SAN ${d.san}</span><span class="chip">${x.livres} + INT perícias</span></div></button>`; })}</div>`;
+  if (r.passo === 4) corpo = html`
+    ${cl.pares.map((par, i) => html`<div class="field"><span>${'Escolha uma: ' + par.map(p => PER[p].n).join(' ou ')}</span><${Seg} rot="Perícia de classe" val=${r.pares?.[i]} set=${v => { const p = [...(r.pares || [])]; p[i] = v; set({ pares: p, livres: (r.livres || []).filter(x => x !== v) }); }} ops=${par.map(p => [p, PER[p].n])}/></div>`)}
+    <div class="card row"><span class="grow">Perícias livres (${cl.livres} da classe + ${a.int} de INT)</span><b class="mono" style=${{ fontSize: '20px', color: livresOk.length === lim ? 'var(--ok)' : 'var(--acc)' }}>${livresOk.length}/${lim}</b></div>
+    <div class="card divide" style="padding-block:2px">${PERICIAS.map(p => { const fixa = fixasSet.has(p.k), on = fixa || livresOk.includes(p.k), cheio = livresOk.length >= lim; return html`<label key=${p.k} class="row" style=${{ padding: '9px 0', opacity: fixa ? .6 : 1 }}>
+      <input type="checkbox" style="width:20px;height:20px;accent-color:var(--acc)" checked=${on} disabled=${fixa || (!on && cheio)} onChange=${() => set(cur => { const l = (cur.livres || []).filter(x => !fixasSet.has(x)); return { livres: l.includes(p.k) ? l.filter(x => x !== p.k) : l.length < lim ? [...l, p.k] : l }; })}/>
+      <span class="grow">${p.n} <span class="faint small">${p.a.toUpperCase()}</span></span>${fixa && html`<span class="chip">${ORI[r.origem]?.per.includes(p.k) ? 'Origem' : 'Classe'}</span>`}</label>`; })}</div>`;
+  if (r.passo === 5) { const tr = [...treinadasDe({ ...r, livres: livresOk })]; corpo = html`
+    <div class="card"><div class="fname" style="font-size:19px">${r.nome}</div><div class="muted small">${cl.n} · ${ORI[r.origem].n} · NEX 5%</div></div>
+    <div class="attrs">${ATR.map(x => html`<div class="attr"><b>${a[x.k]}</b><small>${x.s}</small></div>`)}</div>
+    <div class="stats"><div class="stat"><small>PV</small><b style="color:var(--pv)">${prev.pv}</b></div><div class="stat"><small>PE</small><b style="color:var(--pe)">${prev.pe}</b></div><div class="stat"><small>SANIDADE</small><b style="color:var(--san)">${prev.san}</b></div><div class="stat"><small>DEFESA</small><b>${prev.defesa}</b></div></div>
+    <div class="card"><div class="small muted" style="margin-bottom:6px">Perícias treinadas (+5)</div><div class="chips">${tr.map(p => html`<span class="chip acc">${PER[p].n}</span>`)}</div></div>`; }
+  return html`<${Top} titulo="Nova ficha" voltar=${sair}><span class="small faint" style="padding-right:8px">${r.passo + 1}/6</span><//>
+  <main class="scroll">
+    <div><div class="row" style="gap:4px">${PASSOS.map((p, i) => html`<span style=${{ flex: 1, height: '4px', borderRadius: '2px', background: i <= r.passo ? 'var(--acc)' : 'var(--s3)' }}></span>`)}</div>
+    <h3 style="margin:12px 0 0;font:700 20px var(--f-display);letter-spacing:.03em">${PASSOS[r.passo]}</h3></div>
+    ${corpo}
+    <div class="btns" style="margin-top:4px">
+      ${r.passo > 0 && html`<button class="btn" onClick=${() => set({ passo: r.passo - 1 })}>Voltar</button>`}
+      ${r.passo < 5 ? html`<button class="btn pri" disabled=${!podeAvancar} onClick=${() => set({ passo: r.passo + 1 })}>Próximo</button>` : html`<button class="btn pri" onClick=${criar}>Criar ficha</button>`}
+    </div>
+  </main>`;
+}
+
+/* ---------- Ficha (M5-03..14) ---------- */
+const FABAS = [['status', 'Status'], ['pericias', 'Perícias'], ['combate', 'Combate'], ['habilidades', 'Habilidades'], ['rituais', 'Rituais'], ['inventario', 'Inventário'], ['sobre', 'Sobre']];
+function Ficha({ c }) {
+  const { st, me } = c;
+  const f = st.db.fichas.find(x => x.id === c.nav.fichaId);
+  const [editar, setEditar] = useState(false);
+  if (!f) return html`<${Top} titulo="Ficha" voltar=${() => c.go('sistema', { aba: 'fichas' })}/><main class="scroll"><div class="empty"><b>Ficha não encontrada</b></div></main>`;
+  const dono = f.ownerId === me.id, sh = f.compart.find(x => x.userId === me.id), podeEditar = dono || sh?.nivel === 'editor';
+  const d = derivar(f), aba = c.nav.fab || 'status';
+  const upd = fn => c.mut(n => { const g = n.db.fichas.find(x => x.id === f.id); fn(g, n); g.em = Date.now(); });
+  const delta = (k, v) => {
+    const max = d[k], antes = f.atual[k], depois = clamp(antes + v, 0, max);
+    if (depois === antes) return;
+    upd(g => { g.atual[k] = depois; });
+    c.undoToast(`${f.id}:${k}`, antes, `${k.toUpperCase()} ${depois}/${max}`, prev => upd(g => { g.atual[k] = prev; }));
+  };
+  const gastarPE = (custo, oque) => {
+    if (f.atual.pe < custo) return c.toast(`PE insuficiente: ${oque} custa ${custo} PE e você tem ${f.atual.pe}.`);
+    delta('pe', -custo);
+  };
+  const estados = [];
+  if (f.atual.pv <= 0) estados.push(['Morrendo', 'bad']); else if (f.atual.pv <= d.pv / 2) estados.push(['Machucado', 'warn']);
+  if (f.atual.san <= 0) estados.push(['Enlouquecendo', 'bad']); else if (f.atual.san <= d.san / 2) estados.push(['Perturbado', 'warn']);
+  if (d.carga > d.cargaMax) estados.push(['Sobrecarregado', 'warn']);
+  const teste = (label, dados, bonus, extra = {}) => c.rolar({ label, dados, bonus, fichaId: f.id, ...extra });
+  const T = { status: FStatus, pericias: FPericias, combate: FCombate, habilidades: FHabilidades, rituais: FRituais, inventario: FInventario, sobre: FSobre }[aba];
+  const p = { c, f, d, editar: editar && podeEditar, podeEditar, upd, teste, gastarPE };
+  return html`<${Top} titulo=${f.nome} voltar=${() => c.go('sistema', { aba: 'fichas' })}>
+    ${podeEditar && html`<button class=${'ib' + (editar ? ' on' : '')} aria-label=${editar ? 'Voltar ao modo jogar' : 'Editar ficha'} aria-pressed=${editar ? 'true' : 'false'} onClick=${() => setEditar(!editar)}><${Icon} n=${editar ? 'check' : 'edit'}/></button>`}
+    ${dono && html`<button class="ib" aria-label="Compartilhar ficha" onClick=${() => c.abrir({ t: 'compartilhar', fichaId: f.id })}><${Icon} n="share"/></button>`}
+    <button class="ib" aria-label="Mais ações" onClick=${() => c.abrir({ t: 'acoesFicha', fichaId: f.id })}><${Icon} n="more"/></button>
+  <//>
+  <main class="scroll ficha">
+    <div class="fesq">
+    ${!podeEditar && html`<div class="chip" style="align-self:flex-start"><${Icon} n="eye" s=${14}/> Somente leitura · de ${st.db.users.find(u => u.id === f.ownerId).nome}</div>`}
+    ${editar && podeEditar && html`<div class="chip acc" style="align-self:flex-start"><${Icon} n="edit" s=${14}/> Modo edição: limites viram avisos</div>`}
+    <div class="fichawrap">
+    <div class="dossie"><span>Ficha de agente nº ${String([...f.id].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) % 9000, 7) + 1000)}</span><span>${f.patente}</span></div>
+    ${!podeEditar && html`<span class="carimbo" style="top:34px" aria-hidden="true">CÓPIA</span>`}
+    <div class="fhero">
+      <${Retrato} f=${f} imgs=${st.db.imagens} s=${72}/>
+      <div class="grow" style=${!podeEditar ? { paddingTop: '22px' } : {}}><h1>${f.nome}</h1>
+        <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><span class="nex">NEX ${f.nex}%</span><span class="small muted">${CLASSES[f.classe].n}${f.trilha ? ' · ' + f.trilha : ''}</span></div>
+        <div class="small faint">Origem: ${ORI[f.origem]?.n || 'não informada'}</div></div>
+    </div>
+    </div>
+    <div class="list" style="gap:6px">${[['pv', 'PV', 'var(--pv)'], ['pe', 'PE', 'var(--pe)'], ['san', 'SAN', 'var(--san)']].map(([k, l, cor]) => html`
+      <div class="rec"><b style=${{ color: cor }}>${l}</b>
+        <button class="pm" aria-label=${'Diminuir ' + l} disabled=${!podeEditar} onClick=${() => delta(k, -1)}><${Icon} n="minus" s=${16}/></button>
+        <button class="bar" aria-label=${`${l} ${f.atual[k]} de ${d[k]}. Tocar para digitar um valor`} disabled=${!podeEditar} onClick=${() => c.abrir({ t: 'valor', fichaId: f.id, k, l })}><i style=${{ width: clamp(f.atual[k] / d[k] * 100, 0, 100) + '%', background: cor }}></i><span>${f.atual[k]}<small> / ${d[k]}</small></span></button>
+        <button class="pm" aria-label=${'Aumentar ' + l} disabled=${!podeEditar} onClick=${() => delta(k, 1)}><${Icon} n="plus" s=${16}/></button></div>`)}
+    </div>
+    ${estados.length > 0 && html`<div class="chips">${estados.map(([t, k]) => html`<span class=${'chip ' + k}>${t}</span>`)}</div>`}
+    </div>
+    <div class="fdir">
+    <div class="ftabs"><${Pills} rot="Seções da ficha" val=${aba} set=${v => c.go('ficha', { fichaId: f.id, fab: v })} ops=${FABAS}/></div>
+    <${T} ...${p}/>
+    </div>
+  </main>`;
+}
+function FStatus({ c, f, d, editar, podeEditar, upd, teste }) {
+  const cl = CLASSES[f.classe], prox = NEX_LISTA[NEX_LISTA.indexOf(f.nex) + 1];
+  return html`
+    <div class="attrs">${ATR.map(x => html`<div class="list" style="gap:4px;align-items:center">
+      <button class="attr" style="width:100%" aria-label=${`Teste de ${x.n}: ${f.atributos[x.k]}`} onClick=${() => teste(`Teste de ${x.n}`, f.atributos[x.k], 0)}><b>${f.atributos[x.k]}</b><small>${x.s}</small></button>
+      ${editar && html`<span class="row" style="gap:2px"><button class="ib" style="width:28px;height:28px" aria-label=${'Diminuir ' + x.n} onClick=${() => upd(g => { g.atributos[x.k] = Math.max(0, g.atributos[x.k] - 1); })}><${Icon} n="minus" s=${14}/></button><button class="ib" style="width:28px;height:28px" aria-label=${'Aumentar ' + x.n} onClick=${() => upd(g => { g.atributos[x.k] += 1; })}><${Icon} n="plus" s=${14}/></button></span>`}
+    </div>`)}</div>
+    <p class="hint" style="margin:-6px 0 0;text-align:center">Toque num atributo para rolar o teste.</p>
+    ${editar && Object.values(f.atributos).some(v => v > 5) && html`<p class="hint bad" style="margin:0">Aviso: atributo acima de 5 foge da regra padrão.</p>`}
+    <div class="stats">
+      <div class="stat"><small>DEFESA</small><b>${d.defesa}</b>${f.ajustes.defesa ? html`<span class="small faint"> (10 + ${f.atributos.agi} + ${f.ajustes.defesa})</span>` : ''}</div>
+      <div class="stat"><small>DESLOCAMENTO</small><b>${d.desloc}m</b></div>
+      <div class="stat"><small>LIMITE DE PE / TURNO</small><b>${d.peTurno}</b></div>
+      <div class="stat"><small>CARGA</small><b style=${{ color: d.carga > d.cargaMax ? 'var(--warn)' : '' }}>${d.carga}/${d.cargaMax}</b></div>
+    </div>
+    ${podeEditar && prox && !editar && html`<button class="btn full" onClick=${() => c.abrir({ t: 'nex', fichaId: f.id })}><${Icon} n="up"/>Aumentar NEX para ${prox}%</button>`}
+    ${editar && html`<section class="card list">
+      <div class="h-sec"><h3>Dados básicos</h3></div>
+      <${Field} rot="Nome"><input id="f-nome" class="input" value=${f.nome} onInput=${e => upd(g => { g.nome = e.target.value; })}/><//>
+      <div class="row"><${Field} rot="Classe"><select id="f-classe" class="input" value=${f.classe} onChange=${e => upd(g => { g.classe = e.target.value; g.trilha = ''; })}>${Object.entries(CLASSES).map(([k, x]) => html`<option value=${k}>${x.n}</option>`)}</select><//>
+        <${Field} rot="Trilha"><select id="f-trilha" class="input" value=${f.trilha} onChange=${e => upd(g => { g.trilha = e.target.value; })}><option value="">Nenhuma</option>${cl.trilhas.map(t => html`<option>${t}</option>`)}</select><//></div>
+      <div class="row"><${Field} rot="Origem"><select id="f-origem" class="input" value=${f.origem} onChange=${e => upd(g => { g.origem = e.target.value; })}>${ORIGENS.map(o => html`<option value=${o.k}>${o.n}</option>`)}</select><//>
+        <${Field} rot="Patente"><select id="f-patente" class="input" value=${f.patente} onChange=${e => upd(g => { g.patente = e.target.value; })}>${PATENTES.map(o => html`<option>${o}</option>`)}</select><//></div>
+      <div class="h-sec" style="margin-top:6px"><h3>Ajustes manuais</h3></div>
+      <p class="hint" style="margin:0">Somados ao valor calculado. Use para itens, poderes e regras da casa.</p>
+      <div class="stats">${[['pv', 'PV máx.'], ['pe', 'PE máx.'], ['san', 'SAN máx.'], ['defesa', 'Defesa']].map(([k, l]) => html`<div class="stat row"><span class="grow small muted">${l}</span><${Stepper} rot=${l} v=${f.ajustes[k] || 0} set=${v => upd(g => { g.ajustes[k] = v; })}/></div>`)}</div>
+    </section>`}`;
+}
+function FPericias({ f, editar, upd, teste }) {
+  const [so, setSo] = useState(false), [q, setQ] = useState('');
+  const lista = PERICIAS.filter(p => (!so || f.pericias[p.k]) && norm(p.n).includes(norm(q)));
+  const prox = v => GRAUS[(GRAUS.findIndex(g => g.v === v) + 1) % GRAUS.length].v;
+  return html`<div class="row"><div class="grow"><${Busca} v=${q} set=${setQ} ph="Buscar perícia"/></div><button class=${'btn sm' + (so ? ' pri' : '')} aria-pressed=${so ? 'true' : 'false'} onClick=${() => setSo(!so)}>Só treinadas</button></div>
+  ${editar && html`<p class="hint" style="margin:0">Toque no grau para alternar entre Destreinado, Treinado, Veterano e Expert.</p>`}
+  <div class="divide">${lista.map(p => { const g = f.pericias[p.k] || 0, at = f.atributos[p.a];
+    return html`<div class="row" key=${p.k}><button class="prow" onClick=${() => teste(p.n, at, g, { aviso: p.so && !g ? `${p.n} só pode ser usada por quem é treinado.` : '' })}>
+      <span class="grow"><span style="font-weight:500">${p.n}</span>${p.so && html`<span class="faint small"> ✱</span>`}<br/><span class="small faint mono">${p.a.toUpperCase()} · ${dadosDe(at).replace('kh1', '').replace('kl1', ' (menor)')}</span></span>
+      ${!editar && html`<span class=${'grau g' + g}>${GRAUS.find(x => x.v === g).n}</span>`}
+      <span class="tot">${sinal(g)}</span></button>
+      ${editar && html`<button class=${'grau g' + g} style="min-height:34px" aria-label=${`Grau de ${p.n}: ${GRAUS.find(x => x.v === g).n}. Tocar para mudar`} onClick=${() => upd(n => { n.pericias[p.k] = prox(g); })}>${GRAUS.find(x => x.v === g).n}</button>`}
+    </div>`; })}</div>
+  <p class="hint">✱ Somente treinada. Toque numa perícia para rolar o teste.</p>`;
+}
+function FormItem({ campos, salvar, rot }) {
+  const [aberto, setAberto] = useState(false), [v, setV] = useState({});
+  if (!aberto) return html`<button class="btn full" onClick=${() => { setV(Object.fromEntries(campos.map(x => [x.k, x.ini ?? '']))); setAberto(true); }}><${Icon} n="plus"/>${rot}</button>`;
+  return html`<form class="card list" onSubmit=${e => { e.preventDefault(); if (!String(v[campos[0].k]).trim()) return; salvar(v); setAberto(false); }}>
+    ${campos.map(x => html`<${Field} rot=${x.rot} dica=${x.dica}>${x.ops ? html`<select class="input" value=${v[x.k]} onChange=${e => setV({ ...v, [x.k]: e.target.value })}>${x.ops.map(([o, l]) => html`<option value=${o}>${l}</option>`)}</select>` : x.area ? html`<textarea class="input" style="min-height:70px" value=${v[x.k]} onInput=${e => setV({ ...v, [x.k]: e.target.value })}></textarea>` : html`<input class="input" type=${x.num ? 'number' : 'text'} value=${v[x.k]} onInput=${e => setV({ ...v, [x.k]: e.target.value })}/>`}<//>`)}
+    <div class="btns"><button type="button" class="btn" onClick=${() => setAberto(false)}>Cancelar</button><button class="btn pri">Adicionar</button></div></form>`;
+}
+function FCombate({ f, editar, podeEditar, upd, teste }) {
+  return html`<div class="list">${f.ataques.length ? f.ataques.map(at => html`<div class="card row" key=${at.id}>
+      <button class="grow" style="background:none;border:0;text-align:left;padding:0;color:var(--fg)" onClick=${() => teste(`${at.nome} (ataque)`, f.atributos[PER[at.per].a], (f.pericias[at.per] || 0) + (+at.bonus || 0), { ataque: at })}>
+        <b>${at.nome}</b><br/><span class="small muted mono">${PER[at.per].n} ${sinal((f.pericias[at.per] || 0) + (+at.bonus || 0))} · dano ${at.dano} · crít. ${at.crit}/×${at.mult}</span></button>
+      ${editar ? html`<button class="ib" aria-label=${'Remover ' + at.nome} onClick=${() => upd(g => { g.ataques = g.ataques.filter(x => x.id !== at.id); })}><${Icon} n="trash"/></button>` : html`<span style="color:var(--acc)"><${Icon} n="dado"/></span>`}
+    </div>`) : html`<div class="empty"><b>Nenhum ataque</b><span>Cadastre armas para rolar ataque e dano direto daqui.</span></div>`}</div>
+  ${podeEditar && html`<${FormItem} rot="Adicionar ataque" salvar=${v => upd(g => { g.ataques.push({ id: uid(), nome: v.nome, per: v.per, bonus: +v.bonus || 0, dano: v.dano || '1d6', crit: +v.crit || 20, mult: +v.mult || 2 }); })} campos=${[
+    { k: 'nome', rot: 'Nome' }, { k: 'per', rot: 'Perícia de ataque', ini: 'luta', ops: [['luta', 'Luta'], ['pontaria', 'Pontaria']] }, { k: 'bonus', rot: 'Bônus extra', num: 1, ini: 0 },
+    { k: 'dano', rot: 'Dano', ini: '1d6', dica: 'Expressão de dados, ex.: 1d8+2' }, { k: 'crit', rot: 'Margem de crítico', num: 1, ini: 20 }, { k: 'mult', rot: 'Multiplicador de crítico', num: 1, ini: 2 }]}/>`}`;
+}
+function FHabilidades({ f, editar, podeEditar, upd, gastarPE }) {
+  return html`<div class="list">${f.habilidades.length ? f.habilidades.map(h => html`<div class="card list" style="gap:6px" key=${h.id}>
+      <div class="row"><b class="grow">${h.nome}</b><span class="chip">${h.fonte}</span>${+h.custo > 0 && html`<span class="chip" style="color:var(--pe)">${h.custo} PE</span>`}</div>
+      ${h.desc && html`<p class="small muted" style="margin:0">${h.desc}</p>`}
+      <div class="btns">${+h.custo > 0 && podeEditar && html`<button class="btn sm" style="flex:none" onClick=${() => gastarPE(+h.custo, h.nome)}>Usar (−${h.custo} PE)</button>`}
+        ${editar && html`<button class="btn sm danger" style="flex:none" onClick=${() => upd(g => { g.habilidades = g.habilidades.filter(x => x.id !== h.id); })}>Remover</button>`}</div>
+    </div>`) : html`<div class="empty"><b>Nenhuma habilidade</b><span>Registre habilidades de classe, poderes de origem e paranormais.</span></div>`}</div>
+  ${podeEditar && html`<${FormItem} rot="Adicionar habilidade ou poder" salvar=${v => upd(g => { g.habilidades.push({ id: uid(), ...v, custo: +v.custo || 0 }); })} campos=${[{ k: 'nome', rot: 'Nome' }, { k: 'fonte', rot: 'Fonte', ini: 'Classe', ops: [['Classe', 'Classe'], ['Trilha', 'Trilha'], ['Origem', 'Origem'], ['Paranormal', 'Paranormal']] }, { k: 'custo', rot: 'Custo em PE', num: 1, ini: 0 }, { k: 'desc', rot: 'Descrição (sua)', area: 1 }]}/>`}`;
+}
+function FRituais({ f, editar, podeEditar, upd, gastarPE }) {
+  return html`<div class="list">${f.rituais.length ? f.rituais.map(r => { const [en, ec] = ELEMENTOS[r.el], custo = CUSTO_CIRCULO[r.circ];
+    return html`<div class="card list" style="gap:6px" key=${r.id}>
+      <div class="row"><span class="el" style=${{ background: ec }}></span><b class="grow">${r.nome}</b><span class="chip">${r.circ}º círculo</span><span class="chip" style="color:var(--pe)">${custo} PE</span></div>
+      <span class="small muted">${en}${r.desc ? ' · ' + r.desc : ''}</span>
+      <div class="btns">${podeEditar && html`<button class="btn sm pri" style="flex:none" onClick=${() => gastarPE(custo, r.nome)}>Conjurar</button>`}
+        ${editar && html`<button class="btn sm danger" style="flex:none" onClick=${() => upd(g => { g.rituais = g.rituais.filter(x => x.id !== r.id); })}>Remover</button>`}</div></div>`; })
+    : html`<div class="empty"><b>Nenhum ritual</b><span>Ocultistas começam com rituais; qualquer agente pode aprender.</span></div>`}</div>
+  ${podeEditar && html`<${FormItem} rot="Adicionar ritual" salvar=${v => upd(g => { g.rituais.push({ id: uid(), nome: v.nome, el: v.el, circ: +v.circ, desc: v.desc }); })} campos=${[{ k: 'nome', rot: 'Nome' }, { k: 'el', rot: 'Elemento', ini: 'sangue', ops: Object.entries(ELEMENTOS).map(([k, [n]]) => [k, n]) }, { k: 'circ', rot: 'Círculo', ini: '1', ops: [1, 2, 3, 4].map(n => [String(n), `${n}º (${CUSTO_CIRCULO[n]} PE)`]) }, { k: 'desc', rot: 'Anotações (suas)', area: 1, dica: 'O app não traz descrições dos livros.' }]}/>`}`;
+}
+function FInventario({ f, d, editar, podeEditar, upd }) {
+  return html`<div class="card list" style="gap:8px"><div class="row"><span class="grow small muted">Espaço usado</span><b class="mono" style=${{ color: d.carga > d.cargaMax ? 'var(--warn)' : '' }}>${d.carga} / ${d.cargaMax}</b></div>
+    <div class="loadbar"><i style=${{ width: clamp(d.carga / d.cargaMax * 100, 0, 100) + '%', background: d.carga > d.cargaMax ? 'var(--warn)' : '' }}></i></div>
+    ${d.carga > d.cargaMax && html`<span class="hint" style="color:var(--warn)">Sobrecarregado: acima do limite de carga (5 × FOR).</span>`}</div>
+  <div class="divide">${f.itens.map(i => html`<div class="row" style="padding:10px 0" key=${i.id}><span class="grow"><span style="font-weight:500">${i.nome}</span>${+i.qtd > 1 && html`<span class="faint"> ×${i.qtd}</span>`}<br/><span class="small faint">Categoria ${i.cat} · ${i.espaco} espaço${+i.espaco === 1 ? '' : 's'}</span></span>
+    ${editar && html`<button class="ib" aria-label=${'Remover ' + i.nome} onClick=${() => upd(g => { g.itens = g.itens.filter(x => x.id !== i.id); })}><${Icon} n="trash"/></button>`}</div>`)}</div>
+  ${podeEditar && html`<${FormItem} rot="Adicionar item" salvar=${v => upd(g => { g.itens.push({ id: uid(), nome: v.nome, cat: v.cat, espaco: +v.espaco || 1, qtd: +v.qtd || 1 }); })} campos=${[{ k: 'nome', rot: 'Nome' }, { k: 'cat', rot: 'Categoria', ini: '0', ops: ['0', 'I', 'II', 'III', 'IV'].map(x => [x, x]) }, { k: 'espaco', rot: 'Espaço', num: 1, ini: 1 }, { k: 'qtd', rot: 'Quantidade', num: 1, ini: 1 }]}/>`}`;
+}
+function FSobre({ c, f, podeEditar, upd }) {
+  const notas = c.st.db.notas.filter(n => n.fichaId === f.id && n.ownerId === c.me.id);
+  const imgs = c.st.db.imagens.filter(i => i.fichaId === f.id && i.ownerId === c.me.id);
+  return html`
+    <${Field} rot="Aparência"><textarea id="f-apar" class="input" style="min-height:80px" readonly=${!podeEditar} value=${f.aparencia} onInput=${e => upd(g => { g.aparencia = e.target.value; })}></textarea><//>
+    <${Field} rot="História"><textarea id="f-hist" class="input" readonly=${!podeEditar} value=${f.historia} onInput=${e => upd(g => { g.historia = e.target.value; })}></textarea><//>
+    <section class="list"><div class="h-sec"><h3>Anotações ligadas</h3><button onClick=${() => c.novaNota(f.id)}>Nova</button></div>
+      ${notas.length ? notas.map(n => html`<button class="ncard" onClick=${() => c.go('nota', { notaId: n.id, deFicha: f.id })}><h4>${n.titulo}</h4><span class="small faint">${rel(n.em)}</span></button>`) : html`<p class="hint" style="margin:0">Nenhuma anotação ligada a este personagem.</p>`}</section>
+    <section class="list"><div class="h-sec"><h3>Imagens</h3></div>
+      ${imgs.length ? html`<div class="gal">${imgs.map(i => html`<button style=${{ backgroundImage: `url("${i.src}")` }} aria-label=${i.legenda || 'Imagem'} onClick=${() => c.abrir({ t: 'imagem', id: i.id })}>${f.retrato === i.id && html`<span>Retrato</span>`}</button>`)}</div>` : html`<p class="hint" style="margin:0">Ligue imagens a este personagem pela Galeria.</p>`}</section>`;
+}
+
+/* ---------- Rolagens (M6) ---------- */
+function Rolagens({ c }) {
+  const { st, me } = c;
+  const [expr, setExpr] = useState(''), [rot, setRot] = useState(''), [filtro, setFiltro] = useState('todas'), [salvando, setSalvando] = useState(false);
+  const erro = expr ? validar(expr) : '';
+  const add = f => { const m = expr.match(/(?:^|[+-])(\d*)d(\d+)$/); if (m && +m[2] === f) setExpr(expr.slice(0, expr.length - m[0].length) + (m[0][0] === '+' || m[0][0] === '-' ? m[0][0] : '') + ((+m[1] || 1) + 1) + 'd' + f); else setExpr(expr ? `${expr}+1d${f}` : `1d${f}`); };
+  const hist = st.db.rolagens.filter(r => r.userId === me.id && r.systemId === c.nav.sys && (filtro === 'todas' || (filtro === 'livre' ? !r.fichaId : r.fichaId === filtro)));
+  const fichas = st.db.fichas.filter(f => f.systemId === c.nav.sys && (f.ownerId === me.id || f.compart.some(x => x.userId === me.id)));
+  return html`<main class="scroll">
+    <section class="list"><div class="h-sec"><h3>Rolagem livre</h3></div>
+      <div class="dicepad">${[4, 6, 8, 10, 12, 20, 100].map(n => html`<button onClick=${() => add(n)}>d${n}</button>`)}<button onClick=${() => setExpr(expr ? expr + '+1' : '1')} aria-label="Somar 1">+1</button></div>
+      <${Field} rot="Expressão" erro=${erro} dica="Ex.: 2d6+3, 3d20kh1+5 (maior de 3d20), 2d20kl1 (menor de 2d20)">
+        <div class="row"><input id="r-expr" class=${'input grow mono' + (erro ? ' err' : '')} value=${expr} placeholder="1d20" onInput=${e => setExpr(e.target.value)} onKeyDown=${e => { if (e.key === 'Enter' && expr && !erro) c.rolar({ livre: expr, label: 'Rolagem livre' }); }}/>
+        ${expr && html`<button class="ib" aria-label="Limpar expressão" onClick=${() => setExpr('')}><${Icon} n="x"/></button>`}</div><//>
+      <div class="btns"><button class="btn pri" disabled=${!expr || !!erro} onClick=${() => c.rolar({ livre: expr, label: 'Rolagem livre' })}><${Icon} n="dado"/>Rolar</button>
+        <button class="btn" disabled=${!expr || !!erro} onClick=${() => setSalvando(true)}><${Icon} n="star"/>Salvar</button></div>
+      ${salvando && html`<form class="card row" onSubmit=${e => { e.preventDefault(); if (!rot.trim()) return; c.mut(n => { n.favRolagens.push({ id: uid(), nome: rot.trim(), expr }); }); setRot(''); setSalvando(false); c.toast('Rolagem favorita salva.'); }}>
+        <input class="input grow" placeholder="Nome, ex.: Dano da escopeta" value=${rot} onInput=${e => setRot(e.target.value)}/><button class="btn pri sm">Salvar</button></form>`}
+    </section>
+    ${st.favRolagens.length > 0 && html`<section class="list"><div class="h-sec"><h3>Favoritas</h3></div>
+      <div class="chips">${st.favRolagens.map(fr => html`<span class="chip" style="padding:0;background:var(--s1);border:1px solid var(--line)"><button style="background:none;border:0;padding:7px 4px 7px 12px;font-weight:600" onClick=${() => c.rolar({ livre: fr.expr, label: fr.nome })}>${fr.nome} <span class="mono faint">${fr.expr}</span></button><button style="background:none;border:0;padding:7px 10px 7px 4px;color:var(--faint)" aria-label=${'Remover favorita ' + fr.nome} onClick=${() => c.mut(n => { n.favRolagens = n.favRolagens.filter(x => x.id !== fr.id); })}>×</button></span>`)}</div></section>`}
+    <section class="list"><div class="h-sec"><h3>Histórico</h3>${hist.length > 0 && html`<button onClick=${() => c.abrir({ t: 'confirmar', titulo: 'Limpar histórico', texto: 'Apagar todas as suas rolagens deste sistema? Não dá para desfazer.', acao: 'Limpar', ok: () => c.mut(n => { n.db.rolagens = n.db.rolagens.filter(r => !(r.userId === me.id && r.systemId === c.nav.sys)); }) })}>Limpar</button>`}</div>
+      <select class="input" aria-label="Filtrar histórico" value=${filtro} onChange=${e => setFiltro(e.target.value)}><option value="todas">Todas as rolagens</option><option value="livre">Só rolagens livres</option>${fichas.map(f => html`<option value=${f.id}>${f.nome}</option>`)}</select>
+      ${hist.length ? html`<div class="divide">${hist.map(r => html`<div class="hist" key=${r.id}><span><b>${r.label}</b>${r.fichaId && html`<span class="faint small"> · ${st.db.fichas.find(f => f.id === r.fichaId)?.nome || 'ficha removida'}</span>`}</span><span class="t">${r.total}</span><span class="small faint mono">${r.expr} → ${r.dados} · ${rel(r.em)}</span></div>`)}</div>`
+        : html`<p class="hint" style="margin:0">Nenhuma rolagem ainda.</p>`}
+    </section>
+  </main>`;
+}
+function RollSheet({ c, spec }) {
+  const [extra, setExtra] = useState(0), [circ, setCirc] = useState(0), [res, setRes] = useState(null), [dano, setDano] = useState(null), [erro, setErro] = useState(''), [k, setK] = useState(0);
+  const expr = spec.livre || (dadosDe(spec.dados + extra) + (spec.bonus + circ ? sinal(spec.bonus + circ).replace('−', '-') : ''));
+  const animar = c.st.prefs.animacao;
+  const rolar = () => {
+    try { const r = rolarExpr(expr); setRes(r); setDano(null); setErro(''); setK(x => x + 1); c.logRolagem(spec, expr, r);
+      if (c.st.prefs.vibrar) try { navigator.vibrate && navigator.vibrate(30); } catch (e) { } }
+    catch (e) { setErro(e.message); }
+  };
+  useEffect(() => { rolar(); }, []);
+  const mantido = res && res.termos[0].r ? res.termos[0].r.find(x => x.on)?.v : null;
+  const crit = spec.ataque && mantido >= spec.ataque.crit;
+  const rolarDano = () => { const a = spec.ataque; const e = crit ? a.dano.replace(/(\d*)d(\d+)/g, (_, n, fc) => `${(+n || 1) * a.mult}d${fc}`) : a.dano;
+    try { const r = rolarExpr(e); setDano(r); c.logRolagem({ ...spec, label: `${a.nome} (dano${crit ? ', crítico' : ''})` }, e, r); } catch (x) { setErro(x.message); } };
+  const Dados = ({ r }) => html`<div class="dice">${r.termos.map(t => t.r ? t.r.map(x => html`<span class=${'die ' + (x.on ? 'on' : 'off')}>${x.v}</span>`) : html`<span class="die k">${sinal(t.sg * t.c)}</span>`)}</div>`;
+  return html`<${Sheet} titulo=${spec.label} fechar=${c.fechar}>
+    ${spec.aviso && html`<p class="hint" style="color:var(--warn);margin:0">${spec.aviso}</p>`}
+    ${erro ? html`<p class="hint bad">${erro}</p>` : res && html`<div class=${'roll' + (animar ? ' shake' : '')} key=${k} aria-live="polite">
+      <div class=${'roll-total' + (crit ? ' crit' : '')}>${res.total}</div>
+      <${Dados} r=${res}/>
+      <span class="small faint mono">${res.expr}</span>
+      ${crit && html`<span class="chip ok">Crítico! Margem ${spec.ataque.crit}, dano ×${spec.ataque.mult}</span>`}
+    </div>`}
+    ${!spec.livre && html`<div class="card list" style="gap:4px">
+      <div class="adj"><span><b>Dados extras</b><br/><span class="hint">Vantagens e penalidades em d20</span></span><${Stepper} rot="dados extras" v=${extra} set=${setExtra} min=${-5} max=${5}/></div>
+      <div class="adj"><span><b>Bônus circunstancial</b><br/><span class="hint">Somado ao total</span></span><${Stepper} rot="bônus circunstancial" v=${circ} set=${setCirc} min=${-20} max=${20}/></div></div>`}
+    <div class="btns"><button class="btn pri" onClick=${rolar}><${Icon} n="dado"/>Rolar de novo</button>
+      ${spec.ataque && html`<button class="btn" onClick=${rolarDano}>Rolar dano${crit ? ' ×' + spec.ataque.mult : ''}</button>`}</div>
+    ${dano && html`<div class="card roll" style="gap:6px"><span class="small muted">Dano ${crit ? '(crítico)' : ''}</span><div class="roll-total" style="font-size:40px">${dano.total}</div><${Dados} r=${dano}/><span class="small faint mono">${dano.expr}</span></div>`}
+  <//>`;
+}
+
+/* ---------- Anotações (M7) ---------- */
+const MODELOS = { sessao: ['Resumo de sessão', '## O que aconteceu\n- \n\n## Pistas\n- \n\n## Pendências\n- '], npc: ['NPC', '## Aparência\n\n## Motivação\n\n## Onde encontrei\n'], local: ['Local', '## Descrição\n\n## Quem frequenta\n\n## Segredos\n'] };
+function Notas({ c }) {
+  const { st, me } = c;
+  const [q, setQ] = useState(''), [tag, setTag] = useState('');
+  const minhas = st.db.notas.filter(n => n.ownerId === me.id && n.systemId === c.nav.sys);
+  const tags = [...new Set(minhas.flatMap(n => n.tags))];
+  const lista = minhas.filter(n => (!tag || n.tags.includes(tag)) && (!q || norm(n.titulo + ' ' + n.texto).includes(norm(q)))).sort((a, b) => (b.fixada - a.fixada) || b.em - a.em);
+  const trecho = n => { const t = n.texto.replace(/[#*\-]/g, '').replace(/\s+/g, ' ').trim(); if (!q) return t; const i = norm(t).indexOf(norm(q)); return i > 30 ? '…' + t.slice(i - 20) : t; };
+  return html`<main class="scroll">
+    <${Busca} v=${q} set=${setQ} ph="Buscar no título e no texto"/>
+    ${tags.length > 0 && html`<${Pills} rot="Filtrar por etiqueta" val=${tag} set=${v => setTag(v === tag ? '' : v)} ops=${[['', 'Todas'], ...tags.map(t => [t, '#' + t])]}/>`}
+    <section class="list grade2">${lista.length ? lista.map(n => { const f = st.db.fichas.find(x => x.id === n.fichaId);
+      return html`<button class="ncard" key=${n.id} onClick=${() => c.go('nota', { notaId: n.id })}>
+        <div class="row"><h4 class="grow">${destacar(n.titulo || 'Sem título', q)}</h4>${n.fixada && html`<span style="color:var(--acc)" aria-label="Fixada"><${Icon} n="pin" s=${16}/></span>`}</div>
+        <p>${destacar(trecho(n), q)}</p>
+        <div class="chips">${f && html`<span class="chip acc">${f.nome}</span>`}${n.tags.map(t => html`<span class="chip">#${t}</span>`)}<span class="small faint" style="margin-left:auto">${rel(n.em)}</span></div></button>`; })
+      : html`<div class="empty"><${Icon} n="nota" s=${36} w=${1.4}/><b>${q || tag ? 'Nada encontrado' : 'Nenhuma anotação'}</b><span>${q || tag ? 'Tente outra palavra ou etiqueta.' : 'Anote pistas, NPCs e resumos de sessão.'}</span></div>`}</section>
+  </main>
+  <button class="fab" onClick=${() => c.novaNota(null)}><${Icon} n="plus"/>Nova anotação</button>`;
+}
+function NotaEditor({ c }) {
+  const { st, me } = c;
+  const n = st.db.notas.find(x => x.id === c.nav.notaId);
+  const [prev, setPrev] = useState(false), [salvo, setSalvo] = useState(true), [tagIn, setTagIn] = useState('');
+  const t = useRef();
+  const voltar = () => {
+    if (n && !n.titulo.trim() && !n.texto.trim()) c.mut(s => { s.db.notas = s.db.notas.filter(x => x.id !== n.id); });
+    c.nav.deFicha ? c.go('ficha', { fichaId: c.nav.deFicha, fab: 'sobre' }) : c.go('sistema', { aba: 'anotacoes' });
+  };
+  if (!n) return html`<${Top} titulo="Anotação" voltar=${voltar}/><main class="scroll"><div class="empty"><b>Anotação não encontrada</b></div></main>`;
+  const upd = fn => { c.mut(s => { const g = s.db.notas.find(x => x.id === n.id); fn(g); g.em = Date.now(); }); setSalvo(false); clearTimeout(t.current); t.current = setTimeout(() => setSalvo(true), 700); };
+  const todasTags = [...new Set(st.db.notas.filter(x => x.ownerId === me.id).flatMap(x => x.tags))].filter(x => !n.tags.includes(x));
+  const addTag = v => { v = v.trim().replace(/^#/, ''); if (v && !n.tags.includes(v)) upd(g => { g.tags.push(v); }); setTagIn(''); };
+  const excluir = () => { const copia = structuredClone(n); c.mut(s => { s.db.notas = s.db.notas.filter(x => x.id !== n.id); }); voltar(); c.toast('Anotação enviada para a lixeira.', { rot: 'Desfazer', fn: () => c.mut(s => { s.db.notas.push(copia); }) }); };
+  const fichas = st.db.fichas.filter(f => f.systemId === n.systemId && f.ownerId === me.id);
+  return html`<${Top} titulo=${salvo ? 'Salvo ✓' : 'Salvando…'} voltar=${voltar}>
+    <button class=${'ib' + (prev ? ' on' : '')} aria-label=${prev ? 'Editar texto' : 'Ver formatado'} aria-pressed=${prev ? 'true' : 'false'} onClick=${() => setPrev(!prev)}><${Icon} n="eye"/></button>
+    <button class=${'ib' + (n.fixada ? ' on' : '')} aria-label=${n.fixada ? 'Desafixar' : 'Fixar no topo'} aria-pressed=${n.fixada ? 'true' : 'false'} onClick=${() => upd(g => { g.fixada = !g.fixada; })}><${Icon} n="pin"/></button>
+    <button class="ib" aria-label="Excluir anotação" onClick=${excluir}><${Icon} n="trash"/></button><//>
+  <main class="scroll">
+    <input id="n-tit" class="input" style="font-size:18px;font-weight:700" maxlength="120" placeholder="Título" aria-label="Título" value=${n.titulo} onInput=${e => upd(g => { g.titulo = e.target.value; })}/>
+    <div class="row"><${Field} rot="Personagem"><select id="n-ficha" class="input" value=${n.fichaId || ''} onChange=${e => upd(g => { g.fichaId = e.target.value || null; })}><option value="">Nenhum</option>${fichas.map(f => html`<option value=${f.id}>${f.nome}</option>`)}</select><//></div>
+    <div class="field"><span>Etiquetas</span>
+      <div class="chips">${n.tags.map(x => html`<button class="chip acc" style="border:0" aria-label=${'Remover etiqueta ' + x} onClick=${() => upd(g => { g.tags = g.tags.filter(y => y !== x); })}>#${x} ×</button>`)}</div>
+      <input id="n-tag" class="input" placeholder="Nova etiqueta e Enter" value=${tagIn} onInput=${e => setTagIn(e.target.value)} onKeyDown=${e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTag(tagIn); } }}/>
+      ${todasTags.length > 0 && html`<div class="chips">${todasTags.map(x => html`<button class="chip" style="border:0" onClick=${() => addTag(x)}>+ #${x}</button>`)}</div>`}
+    </div>
+    ${!n.texto && html`<div class="field"><span>Começar com um modelo</span><div class="chips">${Object.entries(MODELOS).map(([k, [l, tx]]) => html`<button class="btn sm" onClick=${() => upd(g => { g.texto = tx; if (!g.titulo) g.titulo = l; })}>${l}</button>`)}</div></div>`}
+    ${prev ? html`<div class="card md" dangerouslySetInnerHTML=${{ __html: md(n.texto) || '<p class="faint">Sem texto.</p>' }}></div>`
+      : html`<${Field} rot="Texto" dica="Markdown simples: ## título, **negrito**, *itálico*, - lista"><textarea id="n-txt" class="input" style="min-height:240px" value=${n.texto} onInput=${e => upd(g => { g.texto = e.target.value; })}></textarea><//>`}
+  </main>`;
+}
+
+/* ---------- Galeria (M8) ---------- */
+function lerImagem(file, max = 1024, quadrado = false) {
+  return new Promise((ok, falha) => {
+    const fr = new FileReader();
+    fr.onload = () => { const img = new Image(); img.onload = () => {
+      let { width: w, height: h } = img, sx = 0, sy = 0, sw = w, sh = h;
+      if (quadrado) { const m = Math.min(w, h); sx = (w - m) / 2; sy = (h - m) / 2; sw = sh = m; w = h = m; }
+      const k = Math.min(1, max / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      cv.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', .82)); };
+      img.onerror = () => falha(new Error('Não foi possível ler a imagem.')); img.src = fr.result; };
+    fr.onerror = () => falha(new Error('Não foi possível ler o arquivo.')); fr.readAsDataURL(file);
+  });
+}
+function Galeria({ c }) {
+  const { st, me } = c;
+  const [filtro, setFiltro] = useState('todas'), [enviando, setEnviando] = useState(0);
+  const minhas = st.db.imagens.filter(i => i.ownerId === me.id && i.systemId === c.nav.sys);
+  const fichas = st.db.fichas.filter(f => f.ownerId === me.id && f.systemId === c.nav.sys);
+  const lista = minhas.filter(i => filtro === 'todas' || (filtro === 'sem' ? !i.fichaId : i.fichaId === filtro)).sort((a, b) => b.em - a.em);
+  const usoMB = (minhas.reduce((s, i) => s + i.src.length * .75, 0) / 1048576).toFixed(1).replace('.', ',');
+  const enviar = async e => {
+    const arqs = [...e.target.files]; e.target.value = '';
+    const bons = arqs.filter(f => f.size <= 10 * 1048576 && /image\/(jpeg|png|webp|gif)/.test(f.type));
+    if (bons.length < arqs.length) c.toast('Alguns arquivos foram ignorados: use JPG, PNG, WEBP ou GIF de até 10 MB.');
+    setEnviando(bons.length);
+    for (const f of bons) { try { const src = await lerImagem(f); c.mut(n => { n.db.imagens.push({ id: uid(), ownerId: me.id, systemId: c.nav.sys, fichaId: filtro !== 'todas' && filtro !== 'sem' ? filtro : null, src, legenda: f.name.replace(/\.\w+$/, ''), em: Date.now() }); }); } catch (x) { c.toast(x.message); } setEnviando(v => v - 1); }
+  };
+  return html`<main class="scroll">
+    <${Pills} rot="Filtrar imagens" val=${filtro} set=${setFiltro} ops=${[['todas', 'Todas'], ['sem', 'Sem ficha'], ...fichas.map(f => [f.id, f.nome.split(' ')[0]])]}/>
+    ${lista.length ? html`<div class="gal">${lista.map(i => { const f = fichas.find(x => x.id === i.fichaId); return html`<button key=${i.id} style=${{ backgroundImage: `url("${i.src}")` }} aria-label=${i.legenda || 'Imagem'} onClick=${() => c.abrir({ t: 'imagem', id: i.id })}>${f && html`<span>${f.retrato === i.id ? '★ ' : ''}${f.nome.split(' ')[0]}</span>`}</button>`; })}</div>`
+      : html`<div class="empty"><${Icon} n="imagem" s=${36} w=${1.4}/><b>Nenhuma imagem aqui</b><span>Envie retratos, mapas e pistas da campanha.</span></div>`}
+    <p class="hint">${enviando ? `Enviando ${enviando} imagem(ns)…` : `Uso: ${usoMB} MB de 200 MB · imagens grandes são reduzidas antes do envio.`}</p>
+  </main>
+  <label class="fab" style="cursor:pointer"><${Icon} n="upload"/>Enviar imagens<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange=${enviar}/></label>`;
+}
+function ImagemSheet({ c, id }) {
+  const { st, me } = c; const i = st.db.imagens.find(x => x.id === id);
+  if (!i) return null;
+  const fichas = st.db.fichas.filter(f => f.ownerId === me.id && f.systemId === i.systemId), f = fichas.find(x => x.id === i.fichaId);
+  const upd = fn => c.mut(n => fn(n.db.imagens.find(x => x.id === id), n));
+  const excluir = () => c.abrir({ t: 'confirmar', titulo: 'Excluir imagem', texto: (st.db.fichas.some(x => x.retrato === id) ? 'Esta imagem é o retrato de um personagem; a ficha voltará a mostrar as iniciais. ' : '') + 'A imagem será apagada.', acao: 'Excluir', ok: () => c.mut(n => { n.db.imagens = n.db.imagens.filter(x => x.id !== id); n.db.fichas.forEach(x => { if (x.retrato === id) x.retrato = null; }); }) });
+  return html`<${Sheet} titulo=${i.legenda || 'Imagem'} fechar=${c.fechar}>
+    <img class="viewer" src=${i.src} alt=${i.legenda || 'Imagem da galeria'}/>
+    <${Field} rot="Legenda"><input id="i-leg" class="input" maxlength="200" value=${i.legenda} onInput=${e => upd(g => { g.legenda = e.target.value; })}/><//>
+    <${Field} rot="Personagem"><select id="i-ficha" class="input" value=${i.fichaId || ''} onChange=${e => upd((g, n) => { const nv = e.target.value || null; n.db.fichas.forEach(x => { if (x.retrato === id && x.id !== nv) x.retrato = null; }); g.fichaId = nv; })}><option value="">Nenhum</option>${fichas.map(x => html`<option value=${x.id}>${x.nome}</option>`)}</select><//>
+    <div class="btns">${f && html`<button class="btn" disabled=${f.retrato === id} onClick=${() => { c.mut(n => { n.db.fichas.find(x => x.id === f.id).retrato = id; }); c.toast(`Retrato de ${f.nome} atualizado.`); }}>${f.retrato === id ? 'Já é o retrato' : 'Usar como retrato'}</button>`}
+      <button class="btn danger" onClick=${excluir}><${Icon} n="trash"/>Excluir</button></div>
+  <//>`;
+}
+
+/* =====================================================================
+   Perfil (M3) e Administração (M2)
+   ===================================================================== */
+function Perfil({ c }) {
+  const { st, me } = c;
+  const [senha, setSenha] = useState(null), [email, setEmail] = useState(null);
+  const pref = (k, v) => c.mut(n => { n.prefs[k] = v; });
+  const regras = s => s.length >= 8 && /[a-z]/i.test(s) && /\d/.test(s);
+  return html`<${Top} titulo="Perfil" voltar=${c.voltarApp}/>
+  <main class="scroll">
+    <div class="row" style="gap:14px"><${Avatar} u=${me} s=${72}/><div class="grow"><div style="font-size:19px;font-weight:700">${me.nome}</div><div class="muted">@${me.usuario}</div>
+      <div class="chips" style="margin-top:6px">${me.papel === 'admin' && html`<span class="chip acc"><${Icon} n="shield" s=${12}/> Administrador</span>`}${me.verificado ? html`<span class="chip ok">E-mail verificado</span>` : html`<button class="chip warn" style="border:0" onClick=${() => c.toast('Enviamos um novo link de verificação.')}>Verificar e-mail</button>`}</div></div></div>
+    ${me.bio && html`<p style="margin:0">${me.bio}</p>`}
+    <div class="row"><span class="small faint grow">Membro desde ${new Date(me.desde).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</span><button class="btn sm" onClick=${() => c.go('perfil-editar')}><${Icon} n="edit" s=${16}/>Editar perfil</button></div>
+    <section class="card divide" style="padding-block:2px">${SISTEMAS.filter(s => st.db.sistemas[s.id] === 'ativo').map(s => html`<div class="row" style=${{ padding: '10px 0', color: s.cor }}><${SysArt} tipo=${s.arte} s=${22}/><span class="grow" style="color:var(--fg)">${s.nome}</span><b class="mono" style="color:var(--fg)">${st.db.fichas.filter(f => f.ownerId === me.id && f.systemId === s.id).length} fichas</b></div>`)}</section>
+
+    <section class="list"><div class="h-sec"><h3>Preferências</h3></div>
+      <div class="card divide" style="padding-block:2px">
+        <${Switch} rot="Animação dos dados" sub="Desligada se o aparelho pedir menos movimento" on=${st.prefs.animacao} set=${v => pref('animacao', v)}/>
+        <${Switch} rot="Vibrar ao rolar" on=${st.prefs.vibrar} set=${v => pref('vibrar', v)}/>
+        <${Switch} rot="Abrir no último sistema usado" on=${st.prefs.ultimoSistema} set=${v => pref('ultimoSistema', v)}/>
+      </div></section>
+
+    <section class="list"><div class="h-sec"><h3>Segurança</h3></div>
+      <div class="card list">
+        <div class="row"><span class="grow"><b>Senha</b><br/><span class="small faint">Trocar encerra as outras sessões</span></span><button class="btn sm" onClick=${() => setSenha(senha ? null : { a: '', n: '', c: '' })}>${senha ? 'Cancelar' : 'Alterar'}</button></div>
+        ${senha && html`<form class="list" onSubmit=${e => { e.preventDefault(); if (!senha.a || !regras(senha.n) || senha.n !== senha.c) return; setSenha(null); c.toast('Senha alterada. As outras sessões foram encerradas.'); }}>
+          <input class="input" type="password" placeholder="Senha atual" aria-label="Senha atual" value=${senha.a} onInput=${e => setSenha({ ...senha, a: e.target.value })}/>
+          <input class=${'input' + (senha.n && !regras(senha.n) ? ' err' : '')} type="password" placeholder="Nova senha (8+, letra e número)" aria-label="Nova senha" value=${senha.n} onInput=${e => setSenha({ ...senha, n: e.target.value })}/>
+          <input class=${'input' + (senha.c && senha.c !== senha.n ? ' err' : '')} type="password" placeholder="Confirmar nova senha" aria-label="Confirmar nova senha" value=${senha.c} onInput=${e => setSenha({ ...senha, c: e.target.value })}/>
+          <button class="btn pri" disabled=${!senha.a || !regras(senha.n) || senha.n !== senha.c}>Salvar nova senha</button></form>`}
+        <div class="row" style="border-top:1px solid var(--line);padding-top:12px"><span class="grow"><b>E-mail</b><br/><span class="small faint">${me.email}</span></span><button class="btn sm" onClick=${() => setEmail(email ? null : { e: '', s: '' })}>${email ? 'Cancelar' : 'Alterar'}</button></div>
+        ${email && html`<form class="list" onSubmit=${e => { e.preventDefault(); if (!/\S+@\S+\.\S+/.test(email.e) || !email.s) return; setEmail(null); c.toast(`Enviamos um link de confirmação para ${email.e}.`); }}>
+          <input class="input" type="email" placeholder="Novo e-mail" aria-label="Novo e-mail" value=${email.e} onInput=${e => setEmail({ ...email, e: e.target.value })}/>
+          <input class="input" type="password" placeholder="Senha atual" aria-label="Senha atual" value=${email.s} onInput=${e => setEmail({ ...email, s: e.target.value })}/>
+          <button class="btn pri" disabled=${!/\S+@\S+\.\S+/.test(email.e) || !email.s}>Enviar confirmação</button></form>`}
+      </div></section>
+
+    <section class="list"><div class="h-sec"><h3>Conta</h3></div>
+      ${me.papel === 'admin' && html`<button class="btn full" onClick=${() => c.go('admin')}><${Icon} n="shield"/>Administração</button>`}
+      <button class="btn full" onClick=${() => c.abrir({ t: 'confirmar', titulo: 'Sair da conta', texto: 'As fichas e imagens guardadas neste aparelho serão apagadas dele. Seus dados continuam na sua conta.', acao: 'Sair', ok: c.logout })}><${Icon} n="logout"/>Sair</button>
+      <button class="btn danger full" onClick=${() => c.abrir({ t: 'confirmar', titulo: 'Excluir conta', texto: 'Fichas, anotações, imagens e compartilhamentos serão apagados. Você tem 7 dias para desistir entrando de novo. Antes, baixe seus dados se quiser guardá-los.', acao: 'Excluir minha conta', digitar: 'EXCLUIR', ok: () => { c.logout(); c.toast('Conta marcada para exclusão em 7 dias (simulação).'); } })}>Excluir conta</button>
+    </section>
+  </main>`;
+}
+function PerfilEditar({ c }) {
+  const { st, me } = c;
+  const [d, setD] = useState({ nome: me.nome, usuario: me.usuario, bio: me.bio || '', foto: me.foto || null });
+  const sujo = d.nome !== me.nome || d.usuario !== me.usuario || d.bio !== (me.bio || '') || d.foto !== (me.foto || null);
+  const uOk = /^[a-z0-9_]{3,20}$/.test(d.usuario), uLivre = !st.db.users.some(u => u.id !== me.id && u.usuario === d.usuario);
+  const erroU = !uOk ? '3 a 20 caracteres: letras minúsculas, números e _.' : !uLivre ? 'Este @usuario já existe.' : '';
+  const voltar = () => sujo ? c.abrir({ t: 'confirmar', titulo: 'Descartar alterações?', texto: 'Você alterou o perfil e não salvou.', acao: 'Descartar', ok: () => c.go('perfil') }) : c.go('perfil');
+  const salvar = () => { c.mut(n => { Object.assign(n.db.users.find(u => u.id === me.id), { nome: d.nome.trim(), usuario: d.usuario, bio: d.bio, foto: d.foto }); }); c.go('perfil'); c.toast('Perfil atualizado.'); };
+  return html`<${Top} titulo="Editar perfil" voltar=${voltar}><button class="btn sm pri" style="margin-right:6px" disabled=${!sujo || !!erroU || !d.nome.trim()} onClick=${salvar}>Salvar</button><//>
+  <main class="scroll">
+    <div class="row" style="gap:14px"><${Avatar} u=${{ ...me, nome: d.nome, foto: d.foto }} s=${72}/>
+      <div class="list" style="gap:6px"><label class="btn sm" style="cursor:pointer"><${Icon} n="upload" s=${16}/>Trocar foto<input type="file" hidden accept="image/jpeg,image/png,image/webp" onChange=${async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 5 * 1048576) return c.toast('A foto precisa ter até 5 MB.'); try { setD({ ...d, foto: await lerImagem(f, 256, true) }); } catch (x) { c.toast(x.message); } }}/></label>
+        ${d.foto && html`<button class="btn sm ghost" onClick=${() => setD({ ...d, foto: null })}>Remover foto</button>`}</div></div>
+    <${Field} rot="Nome de exibição"><input id="p-nome" class="input" value=${d.nome} onInput=${e => setD({ ...d, nome: e.target.value })}/><//>
+    <${Field} rot="@usuario" erro=${erroU} dica=${!erroU && d.usuario !== me.usuario ? '✓ Disponível' : ''}><input id="p-user" class=${'input mono' + (erroU ? ' err' : '')} value=${d.usuario} autocapitalize="none" onInput=${e => setD({ ...d, usuario: e.target.value.toLowerCase() })}/><//>
+    <${Field} rot="Bio" dica=${`${d.bio.length}/280`}><textarea id="p-bio" class="input" maxlength="280" value=${d.bio} onInput=${e => setD({ ...d, bio: e.target.value })}></textarea><//>
+  </main>`;
+}
+function Admin({ c }) {
+  const { st, me } = c;
+  const [aba, setAba] = useState('usuarios'), [q, setQ] = useState(''), [papel, setPapel] = useState('');
+  const users = st.db.users.filter(u => (!papel || u.papel === papel) && norm(u.nome + u.email + u.usuario).includes(norm(q)));
+  const admins = st.db.users.filter(u => u.papel === 'admin' && u.status === 'ativo').length;
+  const audit = txt => c.mut(n => { n.audit.unshift({ em: Date.now(), txt: `${me.nome} ${txt}` }); });
+  const setPapelU = (u, p) => { if (p !== 'admin' && u.papel === 'admin' && admins <= 1) return c.toast('A plataforma precisa de pelo menos um administrador.'); c.mut(n => { n.db.users.find(x => x.id === u.id).papel = p; }); audit(`mudou o papel de ${u.nome} para ${p === 'admin' ? 'Administrador' : 'Usuário'}`); };
+  const setStatus = u => { const s = u.status === 'ativo' ? 'suspenso' : 'ativo'; c.mut(n => { n.db.users.find(x => x.id === u.id).status = s; }); audit(`${s === 'suspenso' ? 'suspendeu' : 'reativou'} ${u.nome}`); if (s === 'suspenso') c.toast(`${u.nome} foi suspenso e as sessões dele foram encerradas.`); };
+  return html`<${Top} titulo="Administração" voltar=${() => c.go('perfil')}/>
+  <main class="scroll">
+    <${Seg} rot="Seção" val=${aba} set=${setAba} ops=${[['usuarios', 'Usuários'], ['sistemas', 'Sistemas'], ['auditoria', 'Auditoria']]}/>
+    ${aba === 'usuarios' && html`<${Busca} v=${q} set=${setQ} ph="Buscar por nome ou e-mail"/>
+      <${Pills} rot="Filtrar papel" val=${papel} set=${setPapel} ops=${[['', 'Todos'], ['admin', 'Administradores'], ['user', 'Usuários']]}/>
+      <div class="divide">${users.map(u => { const eu = u.id === me.id; return html`<div class="list" style="gap:8px;padding:12px 0" key=${u.id}>
+        <div class="row"><${Avatar} u=${u} s=${36}/><span class="grow"><b>${u.nome}</b>${eu && html`<span class="faint small"> (você)</span>`}<br/><span class="small faint">${u.email}</span></span>${u.status === 'suspenso' && html`<span class="chip bad">Suspenso</span>`}</div>
+        <div class="row"><select class="input grow" aria-label=${'Papel de ' + u.nome} disabled=${eu} value=${u.papel} onChange=${e => setPapelU(u, e.target.value)}><option value="user">Usuário</option><option value="admin">Administrador</option></select>
+          <button class=${'btn sm' + (u.status === 'ativo' ? ' danger' : '')} disabled=${eu} onClick=${() => setStatus(u)}>${u.status === 'ativo' ? 'Suspender' : 'Reativar'}</button></div></div>`; })}</div>
+      <p class="hint">Você não pode alterar o próprio papel nem se suspender.</p>`}
+    ${aba === 'sistemas' && html`<p class="hint" style="margin:0">Beta: só administradores veem. Em breve: aparece, mas não abre. Oculto: some da gaveta.</p>
+      <div class="divide">${SISTEMAS.map(s => html`<div class="row" style="padding:12px 0" key=${s.id}><span style=${{ color: s.cor }}><${SysArt} tipo=${s.arte} s=${28}/></span><span class="grow"><b>${s.nome}</b></span>
+        <select class="input" style="width:auto" aria-label=${'Status de ' + s.nome} value=${st.db.sistemas[s.id]} onChange=${e => { const v = e.target.value; c.mut(n => { n.db.sistemas[s.id] = v; }); audit(`mudou ${s.nome} para ${v}`); }}>${[['ativo', 'Ativo'], ['beta', 'Beta'], ['em_breve', 'Em breve'], ['oculto', 'Oculto']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div>`)}</div>`}
+    ${aba === 'auditoria' && html`<div class="divide">${st.audit.map(a => html`<div style="padding:10px 0"><span>${a.txt}</span><br/><span class="small faint">${rel(a.em)}</span></div>`)}</div>`}
+  </main>`;
+}
+
+/* =====================================================================
+   Folhas (overlays) reutilizáveis
+   ===================================================================== */
+function Confirmar({ c, o }) {
+  const [txt, setTxt] = useState('');
+  return html`<${Sheet} titulo=${o.titulo} fechar=${c.fechar}><p style="margin:0" class="muted">${o.texto}</p>
+    ${o.digitar && html`<${Field} rot=${`Digite ${o.digitar} para confirmar`}><input id="cf-txt" class="input" value=${txt} onInput=${e => setTxt(e.target.value)}/><//>`}
+    <div class="btns"><button class="btn" onClick=${c.fechar}>Cancelar</button><button class=${'btn ' + (o.perigo === false ? 'pri' : 'danger')} disabled=${o.digitar && txt !== o.digitar} onClick=${() => { c.fechar(); o.ok(); }}>${o.acao}</button></div><//>`;
+}
+function ValorSheet({ c, o }) {
+  const f = c.st.db.fichas.find(x => x.id === o.fichaId), d = derivar(f), [v, setV] = useState('');
+  const m = v.trim().replace('−', '-').match(/^([+-=])?\s*(\d+)$/);
+  const novo = m ? clamp(m[1] === '-' ? f.atual[o.k] - +m[2] : m[1] === '+' ? f.atual[o.k] + +m[2] : +m[2], 0, d[o.k]) : null;
+  const aplicar = e => { e.preventDefault(); if (novo === null) return; const antes = f.atual[o.k]; c.mut(n => { n.db.fichas.find(x => x.id === f.id).atual[o.k] = novo; }); c.fechar(); c.undoToast(`${f.id}:${o.k}`, antes, `${o.l} ${novo}/${d[o.k]}`, p => c.mut(n => { n.db.fichas.find(x => x.id === f.id).atual[o.k] = p; })); };
+  return html`<${Sheet} titulo=${`${o.l}: ${f.atual[o.k]} de ${d[o.k]}`} fechar=${c.fechar}><form class="list" onSubmit=${aplicar}>
+    <${Field} rot="Valor" dica="−7 para dano, +3 para cura, ou um número para definir o valor"><input id="v-val" class="input mono" style="font-size:22px" inputmode="text" autofocus placeholder="−7" value=${v} onInput=${e => setV(e.target.value)}/><//>
+    <div class="chips">${[-10, -5, -3, -1, 1, 3, 5].map(x => html`<button type="button" class="btn sm" onClick=${() => setV(sinal(x))}>${sinal(x)}</button>`)}<button type="button" class="btn sm" onClick=${() => setV(String(d[o.k]))}>Cheio</button></div>
+    <button class="btn pri" disabled=${novo === null}>${novo === null ? 'Aplicar' : `Aplicar: ficará ${novo}`}</button></form><//>`;
+}
+function NexSheet({ c, o }) {
+  const f = c.st.db.fichas.find(x => x.id === o.fichaId), prox = NEX_LISTA[NEX_LISTA.indexOf(f.nex) + 1];
+  const a = derivar(f), b = derivar({ ...f, nex: prox }), g = { pv: b.pv - a.pv, pe: b.pe - a.pe, san: b.san - a.san };
+  const subir = () => { c.mut(n => { const x = n.db.fichas.find(y => y.id === f.id); x.nexHist.push(x.nex); x.nex = prox; for (const k in g) x.atual[k] += g[k]; }); c.fechar(); c.toast(`${f.nome} agora tem NEX ${prox}%.`, { rot: 'Desfazer', fn: () => c.mut(n => { const x = n.db.fichas.find(y => y.id === f.id); x.nex = x.nexHist.pop(); for (const k in g) x.atual[k] = Math.max(0, x.atual[k] - g[k]); }) }); };
+  return html`<${Sheet} titulo=${`NEX ${f.nex}% → ${prox}%`} fechar=${c.fechar}>
+    <div class="stats">${[['pv', 'PV máx.', 'var(--pv)'], ['pe', 'PE máx.', 'var(--pe)'], ['san', 'SAN máx.', 'var(--san)']].map(([k, l, cor]) => html`<div class="stat"><small>${l}</small><b style=${{ color: cor }}>${b[k]}</b> <span class="small ok" style="color:var(--ok)">+${g[k]}</span></div>`)}
+      <div class="stat"><small>LIMITE DE PE / TURNO</small><b>${b.peTurno}</b></div></div>
+    ${LEMBRETES_NEX[prox] && html`<div class="card row"><span style="color:var(--acc)"><${Icon} n="star"/></span><span class="grow"><b>${LEMBRETES_NEX[prox]}</b><br/><span class="small faint">Lembrete da tabela de progressão</span></span></div>`}
+    <p class="hint" style="margin:0">Valores atuais sobem na mesma quantidade ganha.</p>
+    <button class="btn pri" onClick=${subir}>Confirmar NEX ${prox}%</button><//>`;
+}
+function CompartilharSheet({ c, o }) {
+  const { st, me } = c; const f = st.db.fichas.find(x => x.id === o.fichaId);
+  const [q, setQ] = useState(''), [nivel, setNivel] = useState('leitor'), [link, setLink] = useState(false);
+  const qq = norm(q.trim().replace(/^@/, ''));
+  const cand = qq.length >= 2 ? st.db.users.filter(u => u.id !== me.id && !f.compart.some(s => s.userId === u.id) && (u.email === q.trim().toLowerCase() || norm(u.usuario).startsWith(qq))) : [];
+  const upd = fn => c.mut(n => fn(n.db.fichas.find(x => x.id === f.id)));
+  const url = `kodice.app/v/${f.id}x7k2`;
+  return html`<${Sheet} titulo=${'Compartilhar ' + f.nome} fechar=${c.fechar}>
+    <${Field} rot="Adicionar pessoa" dica="Busque por @usuario ou e-mail exato"><input id="s-q" class="input" placeholder="@lucas_mestre" value=${q} onInput=${e => setQ(e.target.value)}/><//>
+    <${Seg} rot="Nível de acesso" val=${nivel} set=${setNivel} ops=${[['leitor', 'Leitor: só vê e rola'], ['editor', 'Editor: altera']]}/>
+    ${cand.map(u => html`<div class="row"><${Avatar} u=${u} s=${34}/><span class="grow"><b>${u.nome}</b><br/><span class="small faint">@${u.usuario}</span></span>
+      ${u.status === 'suspenso' ? html`<span class="chip bad">Suspenso</span>` : html`<button class="btn sm pri" onClick=${() => { upd(g => { g.compart.push({ userId: u.id, nivel }); }); setQ(''); c.toast(`${f.nome} compartilhada com ${u.nome}.`); }}>Compartilhar</button>`}</div>`)}
+    <div class="h-sec"><h3>Com acesso</h3></div>
+    <div class="divide">${f.compart.length ? f.compart.map(s => { const u = st.db.users.find(x => x.id === s.userId); return html`<div class="row" style="padding:8px 0"><${Avatar} u=${u} s=${34}/><span class="grow ellipsis"><b>${u.nome}</b></span>
+      <select class="input" style="width:auto" aria-label=${'Nível de ' + u.nome} value=${s.nivel} onChange=${e => upd(g => { g.compart.find(x => x.userId === u.id).nivel = e.target.value; })}><option value="leitor">Leitor</option><option value="editor">Editor</option></select>
+      <button class="ib" aria-label=${'Remover acesso de ' + u.nome} onClick=${() => upd(g => { g.compart = g.compart.filter(x => x.userId !== u.id); })}><${Icon} n="x"/></button></div>`; }) : html`<p class="hint">Só você tem acesso.</p>`}</div>
+    <div class="card list" style="gap:6px"><${Switch} rot="Link de visualização" sub="Qualquer pessoa com o link vê a ficha, sem login" on=${link} set=${setLink}/>
+      ${link && html`<div class="row"><code class="grow mono small ellipsis" style="user-select:all">${url}</code><button class="btn sm" onClick=${() => { try { navigator.clipboard.writeText('https://' + url).then(() => c.toast('Link copiado.'), () => c.toast('Selecione o link e copie.')); } catch (e) { c.toast('Selecione o link e copie.'); } }}><${Icon} n="copy" s=${16}/>Copiar</button></div>`}</div>
+  <//>`;
+}
+function AcoesFicha({ c, o }) {
+  const { st, me } = c; const f = st.db.fichas.find(x => x.id === o.fichaId); const dono = f.ownerId === me.id;
+  const voltar = () => c.go('sistema', { aba: 'fichas' });
+  return html`<${Sheet} titulo=${f.nome} fechar=${c.fechar}>
+    ${dono ? html`
+      <button class="btn full" onClick=${() => { const n2 = { ...structuredClone(f), id: uid(), nome: 'Cópia de ' + f.nome, compart: [], em: Date.now() }; c.mut(n => { n.db.fichas.unshift(n2); }); c.fechar(); c.go('ficha', { fichaId: n2.id, fab: 'status' }); c.toast('Ficha duplicada.'); }}><${Icon} n="copy"/>Duplicar</button>
+      <button class="btn full" onClick=${() => { c.mut(n => { const g = n.db.fichas.find(x => x.id === f.id); g.arquivada = !g.arquivada; }); c.fechar(); voltar(); c.toast(f.arquivada ? 'Ficha restaurada.' : 'Ficha arquivada. Veja em “Arquivadas”.'); }}>${f.arquivada ? 'Desarquivar' : 'Arquivar'}</button>
+      <button class="btn danger full" onClick=${() => c.abrir({ t: 'confirmar', titulo: 'Excluir ficha', texto: `A ficha e os compartilhamentos dela serão apagados de vez.`, acao: 'Excluir', digitar: f.nome, ok: () => { c.mut(n => { n.db.fichas = n.db.fichas.filter(x => x.id !== f.id); }); voltar(); c.toast('Ficha excluída.'); } })}><${Icon} n="trash"/>Excluir</button>`
+    : html`<p class="muted" style="margin:0">Ficha de ${st.db.users.find(u => u.id === f.ownerId).nome}.</p>
+      <button class="btn danger full" onClick=${() => { c.mut(n => { const g = n.db.fichas.find(x => x.id === f.id); g.compart = g.compart.filter(s => s.userId !== me.id); }); c.fechar(); voltar(); c.toast('Você saiu desta ficha. O dono continua com ela.'); }}>Sair desta ficha</button>`}
+  <//>`;
+}
+
+/* =====================================================================
+   App
+   ===================================================================== */
+function App() {
+  const [st, setSt] = useState(() => { const s = lsGet(); return s && s.v === 2 ? s : seed(); });
+  const [nav, setNav] = useState(() => st.sessao ? (st.prefs.ultimoSistema && st.ultimo && st.db.sistemas[st.ultimo] === 'ativo' ? { tela: 'sistema', sys: st.ultimo, aba: 'fichas' } : { tela: 'gaveta' }) : { tela: 'boas-vindas' });
+  const [sheet, setSheet] = useState(null), [toast, setToast] = useState(null);
+  const tRef = useRef(), undoRef = useRef(null), avisouQuota = useRef(false), stRef = useRef(st);
+  stRef.current = st;
+  useEffect(() => { if (!lsSet(st) && !avisouQuota.current) { avisouQuota.current = true; mostrar('O navegador não tem espaço para guardar tudo; as imagens novas valem só nesta sessão.'); } }, [st]);
+  const mut = fn => setSt(s => { const n = structuredClone(s); fn(n); return n; });
+  const mostrar = (msg, acao) => { clearTimeout(tRef.current); setToast({ msg, acao, id: uid() }); tRef.current = setTimeout(() => { setToast(null); undoRef.current = null; }, 5000); };
+  const me = st.db.users.find(u => u.id === st.sessao);
+  const go = (tela, extra = {}) => { setSheet(null); setNav(n => ({ sys: n.sys, ...extra, tela })); };
+  const c = {
+    st, me, nav, mut, go,
+    toast: mostrar,
+    abrir: setSheet, fechar: () => setSheet(null),
+    login: id => { mut(n => { n.sessao = id; }); const s = stRef.current; setNav(s.prefs.ultimoSistema && s.ultimo && s.db.sistemas[s.ultimo] === 'ativo' ? { tela: 'sistema', sys: s.ultimo, aba: 'fichas' } : { tela: 'gaveta' }); },
+    logout: () => { mut(n => { n.sessao = null; }); setNav({ tela: 'boas-vindas' }); },
+    criarConta: d => { const u = { id: uid(), nome: d.nome.trim(), usuario: norm(d.nome).replace(/[^a-z0-9]+/g, '_').slice(0, 16) + '_' + Math.floor(Math.random() * 90 + 10), email: d.email.trim().toLowerCase(), papel: 'user', status: 'ativo', desde: Date.now(), verificado: false, bio: '' }; mut(n => { n.db.users.push(u); n.sessao = u.id; }); setNav({ tela: 'gaveta' }); mostrar('Conta criada. Enviamos um e-mail de verificação.'); },
+    abrirSistema: id => { mut(n => { n.ultimo = id; }); setNav({ tela: 'sistema', sys: id, aba: 'fichas' }); },
+    abrirFicha: id => { const f = st.db.fichas.find(x => x.id === id); mut(n => { n.ultimo = f.systemId; }); setSheet(null); setNav({ tela: 'ficha', sys: f.systemId, fichaId: id, fab: 'status' }); },
+    novaFicha: () => go('criar'),
+    novaNota: fichaId => { const n0 = { id: uid(), ownerId: st.sessao, systemId: nav.sys, fichaId, titulo: '', tags: [], fixada: false, texto: '', em: Date.now() }; mut(n => { n.db.notas.push(n0); }); go('nota', { notaId: n0.id, deFicha: fichaId || undefined }); },
+    voltarApp: () => nav.sys && st.db.sistemas[nav.sys] !== 'em_breve' ? go('sistema', { aba: 'fichas' }) : go('gaveta'),
+    rolar: spec => setSheet({ t: 'rolagem', spec, k: uid() }),
+    logRolagem: (spec, expr, r) => mut(n => { n.db.rolagens.unshift({ id: uid(), userId: n.sessao, systemId: nav.sys || 'ordem-paranormal', fichaId: spec.fichaId || null, label: spec.label, expr: r.expr, dados: resumoDados(r), total: r.total, em: Date.now() }); n.db.rolagens = n.db.rolagens.slice(0, 100); }),
+    undoToast: (chave, antes, msg, restaurar) => { const u = undoRef.current && undoRef.current.chave === chave ? undoRef.current : { chave, antes }; undoRef.current = u; mostrar(msg, { rot: 'Desfazer', fn: () => { restaurar(u.antes); undoRef.current = null; } }); },
+  };
+
+  let Tela;
+  if (!me && !['boas-vindas', 'entrar', 'cadastro', 'esqueci'].includes(nav.tela)) Tela = BoasVindas;
+  else Tela = { 'boas-vindas': BoasVindas, entrar: Entrar, cadastro: Cadastro, esqueci: Esqueci, gaveta: Gaveta, sistema: Sistema, criar: Criar, ficha: Ficha, nota: NotaEditor, perfil: Perfil, 'perfil-editar': PerfilEditar, admin: Admin }[nav.tela];
+  const sys = nav.sys && ['sistema', 'ficha', 'criar', 'nota'].includes(nav.tela) ? SYS[nav.sys] : null;
+  const tema = 'tema-' + (sys ? sys.tema : 'kodice');
+
+
+  let Over = null;
+  if (sheet) {
+    if (sheet.t === 'rolagem') Over = html`<${RollSheet} key=${sheet.k} c=${c} spec=${sheet.spec}/>`;
+    if (sheet.t === 'confirmar') Over = html`<${Confirmar} c=${c} o=${sheet}/>`;
+    if (sheet.t === 'valor') Over = html`<${ValorSheet} c=${c} o=${sheet}/>`;
+    if (sheet.t === 'nex') Over = html`<${NexSheet} c=${c} o=${sheet}/>`;
+    if (sheet.t === 'compartilhar') Over = html`<${CompartilharSheet} c=${c} o=${sheet}/>`;
+    if (sheet.t === 'acoesFicha') Over = html`<${AcoesFicha} c=${c} o=${sheet}/>`;
+    if (sheet.t === 'imagem') Over = html`<${ImagemSheet} c=${c} id=${sheet.id}/>`;
+  }
+
+  return html`<div class="stage">
+    <div class=${'phone ' + tema} style=${sys ? { '--acc': sys.cor } : {}}>
+      <${Tela} c=${c}/>
+      ${Over}
+      ${toast && html`<div class="toast" role="status" key=${toast.id}><span class="grow">${toast.msg}</span>${toast.acao && html`<button onClick=${() => { toast.acao.fn(); setToast(null); }}>${toast.acao.rot}</button>`}</div>`}
+    </div>
+  </div>`;
+}
+
+render(html`<${App}/>`, document.getElementById('root'));
+</script>
