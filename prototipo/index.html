@@ -4,7 +4,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap">
 <style>
 /* Kodice · tema "Ficha de Agente" (Ordem Paranormal): pasta marrom do arquivo da Ordem,
    títulos datilografados, carimbos vermelhos, números em fonte de máquina. */
@@ -20,9 +20,10 @@
   --gl:max(16px, env(safe-area-inset-left, 0px)); --gr:max(16px, env(safe-area-inset-right, 0px));
   --r:4px; --ink-shadow:0 1px 0 rgba(60,40,20,.12);
 }
-/* Temas por sistema: o .phone recebe a classe tema-<id>. O núcleo (tema-kodice) usa por ora os
-   mesmos tokens marrons do :root; cada sistema define o seu. Ordem Paranormal = Ficha de Agente. */
-.phone.tema-ficha-de-agente{--acc:#d9574f;--on-acc:#171310}
+/* Temas: o .phone recebe a classe tema-<id>.
+   tema-kodice = núcleo (login, gaveta, perfil): pergaminho de livro de RPG, com textura.
+   tema-ficha-de-agente = Ordem Paranormal: pedra azul-petróleo, brilho ciano, sangue e runas do alfabeto paranormal.
+   Os blocos completos de cada tema ficam no fim desta folha. */
 *,*::before,*::after{box-sizing:border-box}
 html{height:100%}
 body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--f-body);-webkit-font-smoothing:antialiased}
@@ -302,6 +303,78 @@ mark{background:color-mix(in srgb,var(--acc) 35%,transparent);color:inherit;bord
   .ftabs .pills{margin-inline:0;padding-inline:0}
   .attrs{gap:10px}
 }
+/* ================= Tema do núcleo · pergaminho ================= */
+.phone.tema-kodice{
+  color-scheme: light;
+  --bg:#e4d2ab; --panel:#dcc69b; --s1:#f2e6c9; --s2:#e9d8b2; --s3:#d6bf91; --line:#a8895a;
+  --fg:#2b1d10; --muted:#5c4630; --faint:#86704f; --brass:#8a6414; --acc:#8c2a1c; --on-acc:#f7ecd4;
+  --pv:#9c2a1f; --pe:#8a6414; --san:#2f4e7a; --ok:#3f6b2a; --warn:#8a6414; --bad:#9c2a1f;
+  --f-display:'IM Fell English SC', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --f-mono:'IM Fell English', 'Palatino Linotype', Georgia, serif;
+  --ink-shadow:0 1px 3px rgba(70,45,15,.22);
+  --painel-trans:rgba(214,190,145,.88);
+  background:
+    radial-gradient(125% 95% at 50% 42%, transparent 52%, rgba(92,58,20,.42) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='4' seed='11'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .27  0 0 0 0 .09  1.4 0 0 0 -.62'/></filter><rect width='700' height='700' filter='url(%23m)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .21  0 0 0 0 .08  0 0 0 .34 0'/></filter><rect width='240' height='240' filter='url(%23g)'/></svg>"),
+    #e4d2ab;
+}
+.tema-kodice .top{border-bottom:3px double #7a5d33}
+.tema-kodice .tabbar{border-top:3px double #7a5d33}
+.tema-kodice .top h2,.tema-kodice .hero-auth h1,.tema-kodice .hello h1{font-family:var(--f-display);font-weight:400;letter-spacing:.02em}
+.tema-kodice .hero-auth h1{font-size:34px;line-height:1.1}
+.tema-kodice .hero-auth h1::after{content:"";display:block;width:120px;height:9px;margin-top:14px;
+  background:radial-gradient(circle,#7a5d33 2.5px,transparent 3px) center/9px 9px no-repeat,linear-gradient(#7a5d33,#7a5d33) center/100% 1px no-repeat}
+.tema-kodice .logo b{font-size:24px;letter-spacing:.16em}
+.tema-kodice .card,.tema-kodice .syscard,.tema-kodice .cont,.tema-kodice .stat,.tema-kodice .fcard,.tema-kodice .ncard{background:rgba(246,236,212,.72);border-color:rgba(122,93,51,.55)}
+.tema-kodice .sysart{background:rgba(246,236,212,.6);border-style:solid;border-color:color-mix(in srgb,var(--c) 45%,#a8895a)}
+.tema-kodice .input{background:rgba(246,236,212,.55)}
+.tema-kodice .btn.pri{box-shadow:inset 0 0 0 1px rgba(255,235,200,.25),0 1px 3px rgba(70,20,10,.35)}
+.tema-kodice .portrait{border-color:#f4ead2;transform:none;box-shadow:0 0 0 1px #7a5d33,0 2px 5px rgba(60,35,10,.3)}
+.tema-kodice .avatar{box-shadow:0 0 0 2px #f4ead2,0 0 0 3px #7a5d33}
+
+/* ================= Tema Ordem Paranormal · Ficha de Agente ================= */
+.phone.tema-ficha-de-agente{
+  color-scheme: dark;
+  --bg:#081216; --panel:#0b181d; --s1:#0f2026; --s2:#142a31; --s3:#1d3b44; --line:#28474f;
+  --fg:#d9eaee; --muted:#93b0b7; --faint:#62828a; --brass:#7fd6e8; --acc:#7fd6e8; --on-acc:#04161b;
+  --pv:#e0645a; --pe:#e3b55a; --san:#a7b8ff; --ok:#7fcf9a; --warn:#e3b55a; --bad:#e0645a;
+  --sangue:#b01c22; --brilho:0 0 14px rgba(127,214,232,.45);
+  --ink-shadow:0 1px 0 rgba(0,0,0,.4);
+  --painel-trans:rgba(7,18,22,.84);
+  background:
+    radial-gradient(70% 50% at 50% 40%, rgba(90,170,190,.22), transparent 72%),
+    radial-gradient(135% 100% at 50% 45%, transparent 48%, rgba(0,0,0,.7) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='800'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.016' numOctaves='6' seed='3'/><feColorMatrix values='0 0 0 0 .18  0 0 0 0 .36  0 0 0 0 .42  .75 0 0 0 -.28'/></filter><rect width='800' height='800' filter='url(%23p)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .8  0 0 0 0 .85  0 0 0 .16 0'/></filter><rect width='240' height='240' filter='url(%23f)'/></svg>"),
+    #0a171c;
+}
+.tema-ficha-de-agente .card,.tema-ficha-de-agente .stat,.tema-ficha-de-agente .fcard,.tema-ficha-de-agente .ncard,.tema-ficha-de-agente .attr{background:rgba(13,30,36,.82);border-color:rgba(127,214,232,.2)}
+.tema-ficha-de-agente .fcard:hover,.tema-ficha-de-agente .ncard:hover{border-color:rgba(127,214,232,.55);box-shadow:var(--brilho)}
+.tema-ficha-de-agente .top h2.sys,.tema-ficha-de-agente .fhero h1,.tema-ficha-de-agente .roll-total{color:#e2f7fc;text-shadow:0 0 10px rgba(127,214,232,.65)}
+.tema-ficha-de-agente .btn.pri,.tema-ficha-de-agente .fab{box-shadow:var(--brilho)}
+.tema-ficha-de-agente .nex{box-shadow:0 0 8px rgba(127,214,232,.35)}
+.tema-ficha-de-agente .tabbar button[aria-current="page"]{text-shadow:0 0 8px rgba(127,214,232,.7)}
+.tema-ficha-de-agente .pills button[aria-pressed="true"]{box-shadow:inset 0 3px 0 var(--acc),0 -4px 12px -6px rgba(127,214,232,.6)}
+.tema-ficha-de-agente .carimbo{color:var(--sangue);border-color:var(--sangue);opacity:.9}
+.tema-ficha-de-agente .portrait,.tema-ficha-de-agente .gal button{border-color:#c4d6da}
+.tema-ficha-de-agente .dossie{color:#6f939b}
+.tema-ficha-de-agente .rec .bar i{opacity:.32}
+
+/* Painéis translúcidos sobre a textura */
+.top,.scroll,.tabbar,.auth{position:relative;z-index:1}
+.tema-kodice .top,.tema-kodice .tabbar,.tema-ficha-de-agente .top,.tema-ficha-de-agente .tabbar,.phone .ftabs{background:var(--painel-trans);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+
+/* ================= Runas do alfabeto paranormal (só decoração) =================
+   A fonte é carregada de prototipo/fontes/. Enquanto ela não existir, nada aparece. */
+@font-face{font-family:'Alfabeto Paranormal';src:url('fontes/alfabeto-paranormal.woff2') format('woff2'),url('fontes/alfabeto-paranormal.ttf') format('truetype'),url('fontes/alfabeto-paranormal.otf') format('opentype');font-display:block}
+.runa{font-family:'Alfabeto Paranormal';visibility:hidden;speak:never}
+.runas-ok .runa{visibility:visible}
+.fundo-op{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fundo-op svg{position:absolute;left:50%;top:46%;width:max(150vmin,560px);max-width:1150px;height:auto;transform:translate(-50%,-50%)}
+.fundo-op .anel{transform-origin:0 0;animation:girar 300s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+.runa-faixa{font-size:19px;letter-spacing:.4em;color:rgba(127,214,232,.55);text-shadow:0 0 8px rgba(127,214,232,.6);white-space:nowrap;overflow:hidden;line-height:1.1;margin-top:-4px}
 </style>
 
 <div id="root"><div class="boot">Carregando o protótipo do Kodice…</div></div>
@@ -432,10 +505,10 @@ const dadosDe = v => v >= 1 ? `${v}d20kh1` : `${2 - v}d20kl1`;
 
 /* SystemDefinition do núcleo: só o OP está ativo; os demais declaram apenas identidade */
 const SISTEMAS = [
-  { id: 'ordem-paranormal', nome: 'Ordem Paranormal RPG', sub: 'Investigação e horror paranormal · d20', tema: 'ficha-de-agente', cor: '#d9574f', arte: 'sigilo' },
-  { id: 'dnd5e', nome: 'Dungeons & Dragons 5e', sub: 'Fantasia heroica · conteúdo SRD 5.1', cor: '#e2763d', tema: 'kodice', arte: 'icosa' },
-  { id: 'coc7', nome: 'O Chamado de Cthulhu', sub: 'Horror cósmico · d100', cor: '#3fb5a0', tema: 'kodice', arte: 'ondas' },
-  { id: 't20', nome: 'Tormenta20', sub: 'Fantasia épica nacional · d20', cor: '#d8a23c', tema: 'kodice', arte: 'raio' },
+  { id: 'ordem-paranormal', nome: 'Ordem Paranormal RPG', sub: 'Investigação e horror paranormal · d20', tema: 'ficha-de-agente', cor: '#7fd6e8', marca: '#1b6676', arte: 'sigilo' },
+  { id: 'dnd5e', nome: 'Dungeons & Dragons 5e', sub: 'Fantasia heroica · conteúdo SRD 5.1', cor: '#e2763d', marca: '#9a4318', tema: 'kodice', arte: 'icosa' },
+  { id: 'coc7', nome: 'O Chamado de Cthulhu', sub: 'Horror cósmico · d100', cor: '#3fb5a0', marca: '#16705f', tema: 'kodice', arte: 'ondas' },
+  { id: 't20', nome: 'Tormenta20', sub: 'Fantasia épica nacional · d20', cor: '#d8a23c', marca: '#7d5a0f', tema: 'kodice', arte: 'raio' },
 ];
 const SYS = Object.fromEntries(SISTEMAS.map(s => [s.id, s]));
 
@@ -575,8 +648,7 @@ function BoasVindas({ c }) {
   return html`<div class="auth">
     <div class="logo"><${Logo}/><b>KODICE</b></div>
     <div class="hero-auth" style="position:relative">
-      <span class="carimbo" style="top:6px" aria-hidden="true">ACESSO RESTRITO</span>
-      <div class="sysmarks">${SISTEMAS.map(s => html`<span style=${{ color: s.cor }} title=${s.nome}><${SysArt} tipo=${s.arte} s=${26}/></span>`)}</div>
+      <div class="sysmarks">${SISTEMAS.map(s => html`<span style=${{ color: s.marca }} title=${s.nome}><${SysArt} tipo=${s.arte} s=${26}/></span>`)}</div>
       <h1>Suas fichas de RPG, prontas na mesa.</h1>
       <p>Crie personagens, role testes com um toque e guarde anotações e imagens de cada campanha.</p>
     </div>
@@ -650,7 +722,7 @@ function Gaveta({ c }) {
     <div class="hello"><h1>Olá, ${me.nome.split(' ')[0]}</h1><p>Escolha o sistema da sessão de hoje.</p></div>
     ${ultimaF && sysU && st.db.sistemas[st.ultimo] === 'ativo' && html`
       <section class="list"><div class="h-sec"><h3>Continuar jogando</h3></div>
-      <button class="cont" style=${{ '--c': sysU.cor }} onClick=${() => c.abrirFicha(ultimaF.id)}>
+      <button class="cont" style=${{ '--c': sysU.marca }} onClick=${() => c.abrirFicha(ultimaF.id)}>
         <${Retrato} f=${ultimaF} imgs=${st.db.imagens} s=${48}/>
         <span class="grow"><span class="fname ellipsis" style="display:block">${ultimaF.nome}</span><span class="small muted">${sysU.nome} · NEX ${ultimaF.nex}% · editada ${rel(ultimaF.em)}</span></span>
         <${Icon} n="next" s=${18}/>
@@ -659,12 +731,12 @@ function Gaveta({ c }) {
       ${ordem.map(s => {
         const status = st.db.sistemas[s.id], aberto = status === 'ativo' || status === 'beta', fav = st.favoritos.includes(s.id);
         return html`<div style="position:relative" key=${s.id}>
-          <button class="syscard" style=${{ '--c': s.cor }} aria-disabled=${aberto ? 'false' : 'true'} onClick=${() => !aberto ? c.toast(`${s.nome} ainda não está disponível.`) : s.id !== 'ordem-paranormal' ? c.toast(`O módulo de ${s.nome} ainda não existe no protótipo; o status só controla quem vê o cartão.`) : c.abrirSistema(s.id)}>
+          <button class="syscard" style=${{ '--c': s.marca }} aria-disabled=${aberto ? 'false' : 'true'} onClick=${() => !aberto ? c.toast(`${s.nome} ainda não está disponível.`) : s.id !== 'ordem-paranormal' ? c.toast(`O módulo de ${s.nome} ainda não existe no protótipo; o status só controla quem vê o cartão.`) : c.abrirSistema(s.id)}>
             <span class="sysart"><${SysArt} tipo=${s.arte}/></span>
             <span class="grow" style="padding-right:30px"><span class="sysname" style="display:block">${s.nome}</span><span class="small muted" style="display:block;margin:2px 0 6px">${s.sub}</span>
               <span class="chips">${status === 'ativo' ? html`<span class="chip">${minhas(s.id).length} ficha${minhas(s.id).length === 1 ? '' : 's'}</span>` : status === 'beta' ? html`<span class="chip warn">Beta</span>` : status === 'oculto' ? html`<span class="chip bad">Oculto (só admin)</span>` : html`<span class="chip">Em breve</span>`}</span></span>
           </button>
-          <button class=${'ib star' + (fav ? ' on' : '')} aria-label=${fav ? 'Remover dos favoritos' : 'Favoritar sistema'} aria-pressed=${fav ? 'true' : 'false'} style=${fav ? { color: s.cor } : {}} onClick=${() => c.mut(n => { n.favoritos = fav ? n.favoritos.filter(x => x !== s.id) : [...n.favoritos, s.id]; })}><${Icon} n="star" s=${18}/></button>
+          <button class=${'ib star' + (fav ? ' on' : '')} aria-label=${fav ? 'Remover dos favoritos' : 'Favoritar sistema'} aria-pressed=${fav ? 'true' : 'false'} style=${fav ? { color: s.marca } : {}} onClick=${() => c.mut(n => { n.favoritos = fav ? n.favoritos.filter(x => x !== s.id) : [...n.favoritos, s.id]; })}><${Icon} n="star" s=${18}/></button>
         </div>`;
       })}
     </section>
@@ -817,6 +889,7 @@ function Ficha({ c }) {
     ${editar && podeEditar && html`<div class="chip acc" style="align-self:flex-start"><${Icon} n="edit" s=${14}/> Modo edição: limites viram avisos</div>`}
     <div class="fichawrap">
     <div class="dossie"><span>Ficha de agente nº ${String([...f.id].reduce((s, ch) => (s * 31 + ch.charCodeAt(0)) % 9000, 7) + 1000)}</span><span>${f.patente}</span></div>
+    <div class="runa runa-faixa" aria-hidden="true">${norm(f.nome)}</div>
     ${!podeEditar && html`<span class="carimbo" style="top:34px" aria-hidden="true">CÓPIA</span>`}
     <div class="fhero">
       <${Retrato} f=${f} imgs=${st.db.imagens} s=${72}/>
@@ -1116,7 +1189,7 @@ function Perfil({ c }) {
       <div class="chips" style="margin-top:6px">${me.papel === 'admin' && html`<span class="chip acc"><${Icon} n="shield" s=${12}/> Administrador</span>`}${me.verificado ? html`<span class="chip ok">E-mail verificado</span>` : html`<button class="chip warn" style="border:0" onClick=${() => c.toast('Enviamos um novo link de verificação.')}>Verificar e-mail</button>`}</div></div></div>
     ${me.bio && html`<p style="margin:0">${me.bio}</p>`}
     <div class="row"><span class="small faint grow">Membro desde ${new Date(me.desde).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</span><button class="btn sm" onClick=${() => c.go('perfil-editar')}><${Icon} n="edit" s=${16}/>Editar perfil</button></div>
-    <section class="card divide" style="padding-block:2px">${SISTEMAS.filter(s => st.db.sistemas[s.id] === 'ativo').map(s => html`<div class="row" style=${{ padding: '10px 0', color: s.cor }}><${SysArt} tipo=${s.arte} s=${22}/><span class="grow" style="color:var(--fg)">${s.nome}</span><b class="mono" style="color:var(--fg)">${st.db.fichas.filter(f => f.ownerId === me.id && f.systemId === s.id).length} fichas</b></div>`)}</section>
+    <section class="card divide" style="padding-block:2px">${SISTEMAS.filter(s => st.db.sistemas[s.id] === 'ativo').map(s => html`<div class="row" style=${{ padding: '10px 0', color: s.marca }}><${SysArt} tipo=${s.arte} s=${22}/><span class="grow" style="color:var(--fg)">${s.nome}</span><b class="mono" style="color:var(--fg)">${st.db.fichas.filter(f => f.ownerId === me.id && f.systemId === s.id).length} fichas</b></div>`)}</section>
 
     <section class="list"><div class="h-sec"><h3>Preferências</h3></div>
       <div class="card divide" style="padding-block:2px">
@@ -1184,7 +1257,7 @@ function Admin({ c }) {
           <button class=${'btn sm' + (u.status === 'ativo' ? ' danger' : '')} disabled=${eu} onClick=${() => setStatus(u)}>${u.status === 'ativo' ? 'Suspender' : 'Reativar'}</button></div></div>`; })}</div>
       <p class="hint">Você não pode alterar o próprio papel nem se suspender.</p>`}
     ${aba === 'sistemas' && html`<p class="hint" style="margin:0">Beta: só administradores veem. Em breve: aparece, mas não abre. Oculto: some da gaveta.</p>
-      <div class="divide">${SISTEMAS.map(s => html`<div class="row" style="padding:12px 0" key=${s.id}><span style=${{ color: s.cor }}><${SysArt} tipo=${s.arte} s=${28}/></span><span class="grow"><b>${s.nome}</b></span>
+      <div class="divide">${SISTEMAS.map(s => html`<div class="row" style="padding:12px 0" key=${s.id}><span style=${{ color: s.marca }}><${SysArt} tipo=${s.arte} s=${28}/></span><span class="grow"><b>${s.nome}</b></span>
         <select class="input" style="width:auto" aria-label=${'Status de ' + s.nome} value=${st.db.sistemas[s.id]} onChange=${e => { const v = e.target.value; c.mut(n => { n.db.sistemas[s.id] = v; }); audit(`mudou ${s.nome} para ${v}`); }}>${[['ativo', 'Ativo'], ['beta', 'Beta'], ['em_breve', 'Em breve'], ['oculto', 'Oculto']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div>`)}</div>`}
     ${aba === 'auditoria' && html`<div class="divide">${st.audit.map(a => html`<div style="padding:10px 0"><span>${a.txt}</span><br/><span class="small faint">${rel(a.em)}</span></div>`)}</div>`}
   </main>`;
@@ -1253,6 +1326,31 @@ function AcoesFicha({ c, o }) {
   <//>`;
 }
 
+/* Fundo do tema da Ordem: moldura hexagonal em pedra, círculo com triângulo invertido e um anel
+   de texto escrito no alfabeto paranormal (fonte do alfabeto; nenhuma runa desenhada à mão). */
+const ANEL = 'a ordem protege a realidade do outro lado kodice ';
+function FundoOrdem() {
+  const hex = r => [0, 60, 120, 180, 240, 300].map(a => `${(r * Math.cos(a * Math.PI / 180)).toFixed(1)},${(r * Math.sin(a * Math.PI / 180)).toFixed(1)}`).join(' ');
+  const tri = r => [210, 330, 90].map(a => `${(r * Math.cos(a * Math.PI / 180)).toFixed(1)},${(r * Math.sin(a * Math.PI / 180)).toFixed(1)}`).join(' ');
+  const sangue = [[-212, -38, 9], [-222, -30, 5], [-205, -26, 4], [-198, 62, 7], [-188, 70, 4], [-60, 238, 6], [-52, 246, 3]];
+  return html`<div class="fundo-op" aria-hidden="true"><svg viewBox="-320 -320 640 640">
+    <defs>
+      <filter id="brilho-op" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <path id="anel-op" d="M0,-186 a186,186 0 1,1 0,372 a186,186 0 1,1 0,-372"/>
+    </defs>
+    <g fill="none" stroke="rgba(127,214,232,.13)" stroke-width="2">
+      <polygon points=${hex(300)} stroke-width="10" stroke="rgba(4,12,15,.55)"/>
+      <polygon points=${hex(300)}/>
+      <polygon points=${hex(270)} stroke-dasharray="2 6"/>
+      <circle r="212"/><circle r="160"/>
+      <polygon points=${tri(160)}/>
+    </g>
+    <g fill="#5e0d12" opacity=".7">${sangue.map(([x, y, r]) => html`<circle cx=${x} cy=${y} r=${r}/>`)}</g>
+    <g class="anel"><text class="runa" font-size="21" letter-spacing="9" fill="rgba(160,225,238,.22)"><textPath href="#anel-op">${ANEL.repeat(3)}</textPath></text></g>
+    <text class="runa" x="0" y="0" font-size="210" text-anchor="middle" dominant-baseline="central" fill="rgba(200,242,250,.2)" filter="url(#brilho-op)">o</text>
+  </svg></div>`;
+}
+
 /* =====================================================================
    App
    ===================================================================== */
@@ -1304,6 +1402,7 @@ function App() {
 
   return html`<div class="stage">
     <div class=${'phone ' + tema} style=${sys ? { '--acc': sys.cor } : {}}>
+      ${sys && sys.tema === 'ficha-de-agente' && html`<${FundoOrdem}/>`}
       <${Tela} c=${c}/>
       ${Over}
       ${toast && html`<div class="toast" role="status" key=${toast.id}><span class="grow">${toast.msg}</span>${toast.acao && html`<button onClick=${() => { toast.acao.fn(); setToast(null); }}>${toast.acao.rot}</button>`}</div>`}
@@ -1312,4 +1411,5 @@ function App() {
 }
 
 render(html`<${App}/>`, document.getElementById('root'));
+document.fonts.load('20px "Alfabeto Paranormal"', 'abc').then(f => { if (f.length) document.documentElement.classList.add('runas-ok'); }).catch(() => {});
 </script>
