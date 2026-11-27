@@ -394,6 +394,44 @@ html:not(.runas-ok) .runa-faixa{display:none}
 .etapa:not(:disabled):not(.atual):hover .seg{opacity:1}
 .etapa:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
 @media (min-width:900px){.etapa .nome{font-size:13px}}
+
+/* ================= Foto do personagem e acervo ================= */
+.retrato-btn{position:relative;flex:none;padding:0;border:0;background:none;cursor:pointer;border-radius:4px}
+.retrato-btn:hover .portrait{filter:brightness(1.1)}
+.retrato-btn:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+.retrato-mais{position:absolute;right:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on-acc);box-shadow:var(--brilho,0 1px 3px rgba(0,0,0,.4))}
+.sheet-h .portrait{flex:none}
+.moldura{border:5px solid #d9cfb8;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.tema-ficha-de-agente .moldura{border-color:#c4d6da}
+.tema-kodice .moldura{border-color:#f4ead2}
+.foto-main{display:block;position:relative;width:min(100%,340px);aspect-ratio:1;margin:0 auto;padding:0;background-color:var(--s2);background-repeat:no-repeat;cursor:pointer;color:var(--fg);font:inherit}
+.foto-main[aria-pressed="true"]{box-shadow:0 0 0 2px var(--acc),var(--brilho,0 3px 10px rgba(0,0,0,.35))}
+.foto-vazia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;border:2px dashed var(--line);background:color-mix(in srgb,var(--s2) 80%,transparent);text-align:center}
+.foto-vazia:hover{border-color:var(--acc)}
+.foto-vazia .mais{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--acc);color:var(--acc);box-shadow:var(--brilho,none)}
+.foto-vazia .msg{max-width:230px;font-size:14px;color:var(--muted)}
+.foto-acoes{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--s1)}
+.foto-acoes .btns .btn{min-width:0}
+.acervo{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:thin}
+.acervo>*{flex:0 0 calc((100% - 24px) / 4);aspect-ratio:3/4;scroll-snap-align:start;padding:0;border-radius:3px;cursor:pointer}
+.acervo .vazio{display:grid;place-items:center;border:2px dashed var(--line);background:color-mix(in srgb,var(--s2) 70%,transparent);color:var(--muted)}
+.acervo .vazio:hover{border-color:var(--acc);color:var(--acc)}
+.acervo .img{border:3px solid #c4d6da;background:var(--s2) center/cover no-repeat}
+.tema-kodice .acervo .img{border-color:#f4ead2}
+.acervo .img[aria-pressed="true"]{box-shadow:0 0 0 2px var(--acc),var(--brilho,none)}
+.novo-prev{display:block;max-width:100%;max-height:280px;margin:0 auto;object-fit:contain}
+.check{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.quadro{position:relative;width:min(100%,340px);aspect-ratio:1;margin:0 auto;background-color:#000;background-repeat:no-repeat;touch-action:none;cursor:grab;user-select:none}
+.quadro.arrastando{cursor:grabbing}
+.quadro::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;transition:opacity .2s;
+  background:linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,255,255,.45) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.45) 66.66%,transparent calc(66.66% + .5px)),
+             linear-gradient(180deg,transparent calc(33.33% - .5px),rgba(255,255,255,.45) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.45) 66.66%,transparent calc(66.66% + .5px))}
+.quadro.arrastando::after{opacity:1}
+.quadro:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.zoom{display:flex;align-items:center;gap:10px}
+.zoom input[type=range]{flex:1;accent-color:var(--acc)}
+@media (min-width:900px){.acervo>*{flex-basis:calc((100% - 32px) / 5)}}
 </style>
 
 <div id="root"><div class="boot">Carregando o protótipo do Kodice…</div></div>
@@ -634,19 +672,29 @@ function SysArt({ tipo, s = 38 }) {
   return html`<svg width=${s} height=${s} viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 }
 const Avatar = ({ u, s = 40 }) => html`<span class="avatar" style=${{ width: s + 'px', height: s + 'px', fontSize: s * .38 + 'px', background: u.foto ? `center/cover url("${u.foto}")` : corDoNome(u.nome) }} aria-hidden="true">${u.foto ? '' : iniciais(u.nome)}</span>`;
+/* Enquadramento de uma imagem num quadro quadrado: z = zoom (1 = cobre o quadro), cx/cy = ponto da
+   imagem (0 a 1) que fica no centro. Vira background-size/position, então serve para qualquer tamanho. */
+function estiloQuadro(i, q = i.quadro) {
+  const w = i.w || 1, h = i.h || 1, m = Math.min(w, h), z = q?.z || 1;
+  const sw = w / m * z, sh = h / m * z;
+  const pos = (c, s) => s <= 1.0001 ? 50 : (0.5 - c * s) / (1 - s) * 100;
+  return { backgroundImage: `url("${i.src}")`, backgroundSize: `${sw * 100}% ${sh * 100}%`, backgroundPosition: `${pos(q?.cx ?? .5, sw)}% ${pos(q?.cy ?? .5, sh)}%`, backgroundRepeat: 'no-repeat' };
+}
+const MAX_ACERVO = 8;
+const acervoDe = (db, f) => db.imagens.filter(i => i.fichaId === f.id && i.id !== f.retrato).sort((a, b) => (a.ordem ?? a.em) - (b.ordem ?? b.em));
 function Retrato({ f, imgs, s = 52 }) {
   const im = f.retrato && imgs.find(i => i.id === f.retrato);
-  return html`<span class="portrait" style=${{ width: s + 'px', height: s + 'px', backgroundImage: im ? `url("${im.src}")` : 'none', fontSize: s * .34 + 'px' }} aria-hidden="true">${im ? '' : iniciais(f.nome)}</span>`;
+  return html`<span class="portrait" style=${{ width: s + 'px', height: s + 'px', fontSize: s * .34 + 'px', ...(im ? estiloQuadro(im) : { backgroundImage: 'none' }) }} aria-hidden="true">${im ? '' : iniciais(f.nome)}</span>`;
 }
 
 /* =====================================================================
    Componentes base
    ===================================================================== */
-function Sheet({ titulo, fechar, children }) {
+function Sheet({ titulo, fechar, children, icone }) {
   useEffect(() => { const k = e => e.key === 'Escape' && fechar(); addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   return html`<div class="ov" onClick=${e => e.target === e.currentTarget && fechar()}>
     <div class="sheet" role="dialog" aria-modal="true" aria-label=${titulo}>
-      <div class="sheet-h"><h3>${titulo}</h3><button class="ib" aria-label="Fechar" onClick=${fechar}><${Icon} n="x"/></button></div>
+      <div class="sheet-h">${icone}<h3>${titulo}</h3><button class="ib" aria-label="Fechar" onClick=${fechar}><${Icon} n="x"/></button></div>
       <div class="sheet-b">${children}</div>
     </div></div>`;
 }
@@ -917,7 +965,8 @@ function Ficha({ c }) {
     <div class="runa runa-faixa" aria-hidden="true">${norm(f.nome)}</div>
     ${!podeEditar && html`<span class="carimbo" style="top:34px" aria-hidden="true">CÓPIA</span>`}
     <div class="fhero">
-      <${Retrato} f=${f} imgs=${st.db.imagens} s=${72}/>
+      <button class="retrato-btn" aria-label=${(podeEditar && !f.retrato ? 'Adicionar foto de ' : 'Foto de ') + f.nome} onClick=${() => c.abrir({ t: 'foto', fichaId: f.id })}>
+        <${Retrato} f=${f} imgs=${st.db.imagens} s=${72}/>${podeEditar && !st.db.imagens.some(i => i.id === f.retrato) && html`<span class="retrato-mais"><${Icon} n="plus" s=${15} w=${2.4}/></span>`}</button>
       <div class="grow" style=${!podeEditar ? { paddingTop: '22px' } : {}}><h1>${f.nome}</h1>
         <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><span class="nex">NEX ${f.nex}%</span><span class="small muted">${CLASSES[f.classe].n}${f.trilha ? ' · ' + f.trilha : ''}</span></div>
         <div class="small faint">Origem: ${ORI[f.origem]?.n || 'não informada'}</div></div>
@@ -1033,7 +1082,7 @@ function FSobre({ c, f, podeEditar, upd }) {
     <section class="list"><div class="h-sec"><h3>Anotações ligadas</h3><button onClick=${() => c.novaNota(f.id)}>Nova</button></div>
       ${notas.length ? notas.map(n => html`<button class="ncard" onClick=${() => c.go('nota', { notaId: n.id, deFicha: f.id })}><h4>${n.titulo}</h4><span class="small faint">${rel(n.em)}</span></button>`) : html`<p class="hint" style="margin:0">Nenhuma anotação ligada a este personagem.</p>`}</section>
     <section class="list"><div class="h-sec"><h3>Imagens</h3></div>
-      ${imgs.length ? html`<div class="gal">${imgs.map(i => html`<button style=${{ backgroundImage: `url("${i.src}")` }} aria-label=${i.legenda || 'Imagem'} onClick=${() => c.abrir({ t: 'imagem', id: i.id })}>${f.retrato === i.id && html`<span>Retrato</span>`}</button>`)}</div>` : html`<p class="hint" style="margin:0">Ligue imagens a este personagem pela Galeria.</p>`}</section>`;
+      ${imgs.length ? html`<div class="gal">${imgs.map(i => html`<button style=${{ backgroundImage: `url("${i.src}")` }} aria-label=${i.legenda || 'Imagem'} onClick=${() => c.abrir({ t: 'imagem', id: i.id })}>${f.retrato === i.id && html`<span>Retrato</span>`}</button>`)}</div>` : html`<p class="hint" style="margin:0">Adicione imagens tocando na foto do personagem ou pela Galeria.</p>`}</section>`;
 }
 
 /* ---------- Rolagens (M6) ---------- */
@@ -1163,6 +1212,7 @@ function lerImagem(file, max = 1024, quadrado = false) {
     fr.onerror = () => falha(new Error('Não foi possível ler o arquivo.')); fr.readAsDataURL(file);
   });
 }
+const medirImagem = src => new Promise((ok, falha) => { const im = new Image(); im.onload = () => ok({ w: im.naturalWidth, h: im.naturalHeight }); im.onerror = () => falha(new Error('Não foi possível ler a imagem.')); im.src = src; });
 function Galeria({ c }) {
   const { st, me } = c;
   const [filtro, setFiltro] = useState('todas'), [enviando, setEnviando] = useState(0);
@@ -1175,7 +1225,10 @@ function Galeria({ c }) {
     const bons = arqs.filter(f => f.size <= 10 * 1048576 && /image\/(jpeg|png|webp|gif)/.test(f.type));
     if (bons.length < arqs.length) c.toast('Alguns arquivos foram ignorados: use JPG, PNG, WEBP ou GIF de até 10 MB.');
     setEnviando(bons.length);
-    for (const f of bons) { try { const src = await lerImagem(f); c.mut(n => { n.db.imagens.push({ id: uid(), ownerId: me.id, systemId: c.nav.sys, fichaId: filtro !== 'todas' && filtro !== 'sem' ? filtro : null, src, legenda: f.name.replace(/\.\w+$/, ''), em: Date.now() }); }); } catch (x) { c.toast(x.message); } setEnviando(v => v - 1); }
+    const alvo = filtro !== 'todas' && filtro !== 'sem' ? st.db.fichas.find(x => x.id === filtro) : null;
+    let vagas = alvo ? MAX_ACERVO - acervoDe(st.db, alvo).length : 0;
+    if (alvo && bons.length > vagas) c.toast(`O acervo de ${alvo.nome} guarda até ${MAX_ACERVO} imagens; as que passaram do limite ficaram sem personagem.`);
+    for (const f of bons) { try { const src = await lerImagem(f), { w, h } = await medirImagem(src), agora = Date.now(), fichaId = alvo && vagas-- > 0 ? alvo.id : null; c.mut(n => { n.db.imagens.push({ id: uid(), ownerId: me.id, systemId: c.nav.sys, fichaId, src, w, h, legenda: f.name.replace(/\.\w+$/, ''), em: agora, ordem: agora }); }); } catch (x) { c.toast(x.message); } setEnviando(v => v - 1); }
   };
   return html`<main class="scroll">
     <${Pills} rot="Filtrar imagens" val=${filtro} set=${setFiltro} ops=${[['todas', 'Todas'], ['sem', 'Sem ficha'], ...fichas.map(f => [f.id, f.nome.split(' ')[0]])]}/>
@@ -1184,6 +1237,117 @@ function Galeria({ c }) {
     <p class="hint">${enviando ? `Enviando ${enviando} imagem(ns)…` : `Uso: ${usoMB} MB de 200 MB · imagens grandes são reduzidas antes do envio.`}</p>
   </main>
   <label class="fab" style="cursor:pointer"><${Icon} n="upload"/>Enviar imagens<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden onChange=${enviar}/></label>`;
+}
+/* ---------- Foto do personagem e acervo ---------- */
+function Enquadrar({ img, quadro, salvar, cancelar }) {
+  const m = Math.min(img.w || 1, img.h || 1), rw = (img.w || 1) / m, rh = (img.h || 1) / m, ZMAX = 4;
+  const fix = q => { const z = clamp(q.z, 1, ZMAX), hx = 1 / (2 * rw * z), hy = 1 / (2 * rh * z); return { z, cx: clamp(q.cx, hx, 1 - hx), cy: clamp(q.cy, hy, 1 - hy) }; };
+  const [q, setQ] = useState(() => fix(quadro || { z: 1, cx: .5, cy: .5 })), [arr, setArr] = useState(false);
+  const ref = useRef(), ptrs = useRef(new Map());
+  const mover = (dx, dy) => { const W = ref.current.clientWidth || 1; setQ(p => fix({ ...p, cx: p.cx - dx / (W * rw * p.z), cy: p.cy - dy / (W * rh * p.z) })); };
+  const zoom = k => setQ(p => fix({ ...p, z: p.z * k }));
+  const dist = () => { const [a, b] = [...ptrs.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const down = e => { ref.current.setPointerCapture?.(e.pointerId); ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); setArr(true); };
+  const move = e => {
+    const p = ptrs.current.get(e.pointerId); if (!p) return;
+    if (ptrs.current.size >= 2) { const antes = dist(); ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); const depois = dist(); if (antes > 0) zoom(depois / antes); return; }
+    ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); mover(e.clientX - p.x, e.clientY - p.y);
+  };
+  const up = e => { ptrs.current.delete(e.pointerId); if (!ptrs.current.size) setArr(false); };
+  const tecla = e => {
+    const d = { ArrowLeft: [12, 0], ArrowRight: [-12, 0], ArrowUp: [0, 12], ArrowDown: [0, -12] }[e.key];
+    if (d) { e.preventDefault(); mover(...d); } else if (e.key === '+' || e.key === '=') zoom(1.1); else if (e.key === '-') zoom(1 / 1.1);
+  };
+  return html`<p class="hint" style="margin:0;text-align:center">Arraste para posicionar e use o zoom. A foto aparece na ficha exatamente assim.</p>
+    <div class="moldura" style="width:min(100%,340px);margin:0 auto"><div ref=${ref} class=${'quadro' + (arr ? ' arrastando' : '')} style=${{ ...estiloQuadro(img, q), width: '100%' }}
+      tabindex="0" role="img" aria-label="Enquadramento da foto: arraste ou use as setas para mover, + e − para o zoom"
+      onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up} onWheel=${e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .0015)); }} onKeyDown=${tecla}></div></div>
+    <div class="zoom">
+      <button class="ib" aria-label="Diminuir zoom" disabled=${q.z <= 1} onClick=${() => zoom(1 / 1.2)}><${Icon} n="minus"/></button>
+      <input type="range" min="1" max=${ZMAX} step="0.01" value=${q.z} aria-label="Zoom" onInput=${e => setQ(p => fix({ ...p, z: +e.target.value }))}/>
+      <button class="ib" aria-label="Aumentar zoom" disabled=${q.z >= ZMAX} onClick=${() => zoom(1.2)}><${Icon} n="plus"/></button>
+      <span class="portrait" style=${{ width: '52px', height: '52px', ...estiloQuadro(img, q) }} title="Prévia na ficha" aria-hidden="true"></span>
+    </div>
+    <div class="btns"><button class="btn" onClick=${cancelar}>Cancelar</button><button class="btn pri" onClick=${() => salvar(q)}><${Icon} n="check"/>Salvar foto</button></div>`;
+}
+function FotoSheet({ c, o }) {
+  const { st, me } = c;
+  const [modo, setModo] = useState({ t: 'inicio' }), [sel, setSel] = useState(null);
+  const inp = useRef(), destino = useRef('principal'), trilho = useRef(), qtd = useRef(-1);
+  const f = st.db.fichas.find(x => x.id === o.fichaId);
+  const acervo = f ? acervoDe(st.db, f) : [];
+  // ao entrar uma imagem nova no acervo, o trilho rola até ela (a mais recente fica no fim)
+  useEffect(() => { if (qtd.current >= 0 && acervo.length > qtd.current && trilho.current) trilho.current.scrollTo({ left: trilho.current.scrollWidth, behavior: 'smooth' }); qtd.current = acervo.length; }, [acervo.length, modo.t]);
+  if (!f) return null;
+  const podeEditar = f.ownerId === me.id || f.compart.find(x => x.userId === me.id)?.nivel === 'editor';
+  const princ = f.retrato && st.db.imagens.find(i => i.id === f.retrato);
+  const cheio = acervo.length >= MAX_ACERVO;
+  const vazios = !podeEditar ? 0 : !acervo.length ? 4 : cheio ? 0 : 1;
+  const selImg = sel && st.db.imagens.find(i => i.id === sel.id);
+
+  const escolher = d => {
+    if (d === 'principal' && princ && cheio) return c.toast(`O acervo já tem ${MAX_ACERVO} imagens: exclua uma para trocar a foto principal.`);
+    destino.current = d; inp.current.click();
+  };
+  const aoEscolher = async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return c.toast('Use uma imagem .jpg, .png, .webp ou .gif.');
+    if (file.size > 10 * 1048576) return c.toast('A imagem precisa ter até 10 MB.');
+    try {
+      const src = await lerImagem(file), { w, h } = await medirImagem(src), img = { src, w, h, legenda: file.name.replace(/\.\w+$/, '') };
+      setSel(null); setModo(destino.current === 'principal' ? { t: 'enquadrar', img, novo: true } : { t: 'novo', img, principal: false });
+    } catch (x) { c.toast(x.message); }
+  };
+  // a foto principal antiga vai para o acervo: no lugar da que foi promovida, ou no fim se a nova veio de fora
+  const salvarPrincipal = (m, quadro) => {
+    const agora = Date.now();
+    c.mut(n => {
+      const g = n.db.fichas.find(x => x.id === f.id), antiga = n.db.imagens.find(i => i.id === g.retrato);
+      let id = m.id;
+      if (m.novo) { id = uid(); n.db.imagens.push({ id, ownerId: me.id, systemId: f.systemId, fichaId: f.id, src: m.img.src, w: m.img.w, h: m.img.h, legenda: m.img.legenda, quadro, em: agora, ordem: agora }); }
+      const nova = n.db.imagens.find(i => i.id === id); nova.quadro = quadro;
+      if (antiga && antiga.id !== id) { antiga.fichaId = f.id; antiga.ordem = m.novo ? agora : (nova.ordem ?? nova.em); }
+      g.retrato = id; g.em = agora;
+    });
+    c.fechar(); c.toast(`Foto de ${f.nome} atualizada.`);
+  };
+  const addAcervo = img => { const agora = Date.now(); c.mut(n => { n.db.imagens.push({ id: uid(), ownerId: me.id, systemId: f.systemId, fichaId: f.id, src: img.src, w: img.w, h: img.h, legenda: img.legenda, quadro: null, em: agora, ordem: agora }); }); setModo({ t: 'inicio' }); c.toast('Imagem adicionada ao acervo.'); };
+  const excluir = id => { c.mut(n => { n.db.imagens = n.db.imagens.filter(i => i.id !== id); n.db.fichas.forEach(x => { if (x.retrato === id) x.retrato = null; }); }); setSel(null); c.toast('Imagem excluída.'); };
+  const alternar = s => setSel(sel && sel.id === s.id ? null : s);
+  const enquadrarExistente = i => { setSel(null); setModo({ t: 'enquadrar', img: i, id: i.id, novo: false }); };
+
+  let corpo;
+  if (modo.t === 'enquadrar') corpo = html`<${Enquadrar} img=${modo.img} quadro=${modo.novo ? null : modo.img.quadro} salvar=${q => salvarPrincipal(modo, q)} cancelar=${() => setModo({ t: 'inicio' })}/>`;
+  else if (modo.t === 'novo') corpo = html`<img class="novo-prev moldura" src=${modo.img.src} alt="Prévia da imagem escolhida"/>
+    <label class="check"><input type="checkbox" checked=${modo.principal} onChange=${e => setModo({ ...modo, principal: e.target.checked })}/>
+      <span class="grow"><b>Definir como imagem principal</b><br/><span class="small faint">${modo.principal ? (princ ? 'A foto atual vai para o acervo. Depois você ajusta o enquadramento.' : 'Depois você ajusta o enquadramento.') : 'A imagem entra no acervo do personagem.'}</span></span></label>
+    <div class="btns"><button class="btn" onClick=${() => setModo({ t: 'inicio' })}>Cancelar</button>
+      <button class="btn pri" onClick=${() => modo.principal ? setModo({ t: 'enquadrar', img: modo.img, novo: true }) : addAcervo(modo.img)}>${modo.principal ? 'Enquadrar' : 'Adicionar ao acervo'}</button></div>`;
+  else corpo = html`
+    ${princ ? html`<button class="foto-main moldura" style=${estiloQuadro(princ)} aria-pressed=${sel?.id === princ.id ? 'true' : 'false'} aria-label="Foto principal: tocar para ver as opções" disabled=${!podeEditar} onClick=${() => alternar({ id: princ.id, principal: true })}></button>`
+      : podeEditar ? html`<button class="foto-main foto-vazia" onClick=${() => escolher('principal')}><span class="mais"><${Icon} n="plus" s=${38} w=${1.6}/></span><span class="msg">Adicione uma imagem ou arquivo .jpg, .png, etc.</span></button>`
+      : html`<div class="foto-main foto-vazia" style="cursor:default"><span class="msg">Este personagem ainda não tem foto.</span></div>`}
+    ${selImg && podeEditar && html`<div class="foto-acoes" role="group" aria-label="Opções da imagem">
+      ${sel.excluir ? html`<span class="small">Excluir esta imagem? Ela sai da ficha e da galeria.</span>
+        <div class="btns"><button class="btn" onClick=${() => setSel({ ...sel, excluir: false })}>Cancelar</button><button class="btn danger" onClick=${() => excluir(sel.id)}><${Icon} n="trash"/>Excluir</button></div>`
+      : sel.principal ? html`<div class="btns">
+          <button class="btn" onClick=${() => escolher('principal')}><${Icon} n="upload"/>Nova foto</button>
+          <button class="btn" onClick=${() => enquadrarExistente(selImg)}><${Icon} n="grid"/>Ajustar enquadramento</button>
+          <button class="btn danger" onClick=${() => setSel({ ...sel, excluir: true })}><${Icon} n="trash"/>Excluir</button></div>`
+      : html`<div class="btns">
+          <button class="btn pri" onClick=${() => enquadrarExistente(selImg)}><${Icon} n="star"/>Definir como principal</button>
+          <button class="btn danger" onClick=${() => setSel({ ...sel, excluir: true })}><${Icon} n="trash"/>Excluir</button></div>`}</div>`}
+    <section class="list" style="gap:8px"><div class="h-sec"><h3>Acervo</h3><span class="small faint">${acervo.length}/${MAX_ACERVO}</span></div>
+      ${!vazios && !acervo.length ? html`<p class="hint" style="margin:0">Nenhuma imagem no acervo.</p>` : html`<div class="acervo" ref=${trilho}>
+        ${Array.from({ length: vazios }, (_, k) => html`<button key=${'v' + k} class="vazio" aria-label="Adicionar imagem ao acervo" onClick=${() => escolher('acervo')}><${Icon} n="plus" s=${26}/></button>`)}
+        ${acervo.map(i => html`<button key=${i.id} class="img" style=${{ backgroundImage: `url("${i.src}")` }} aria-label=${(i.legenda || 'Imagem') + ': tocar para ver as opções'} aria-pressed=${sel?.id === i.id ? 'true' : 'false'} disabled=${!podeEditar} onClick=${() => alternar({ id: i.id })}></button>`)}
+      </div>`}
+      ${acervo.length + vazios > 4 && html`<span class="hint">Arraste para o lado para ver todas.</span>`}
+    </section>`;
+  return html`<${Sheet} titulo=${f.nome} fechar=${c.fechar} icone=${html`<${Retrato} f=${f} imgs=${st.db.imagens} s=${34}/>`}>
+    ${corpo}
+    <input ref=${inp} type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif" onChange=${aoEscolher}/>
+  <//>`;
 }
 function ImagemSheet({ c, id }) {
   const { st, me } = c; const i = st.db.imagens.find(x => x.id === id);
@@ -1194,7 +1358,7 @@ function ImagemSheet({ c, id }) {
   return html`<${Sheet} titulo=${i.legenda || 'Imagem'} fechar=${c.fechar}>
     <img class="viewer" src=${i.src} alt=${i.legenda || 'Imagem da galeria'}/>
     <${Field} rot="Legenda"><input id="i-leg" class="input" maxlength="200" value=${i.legenda} onInput=${e => upd(g => { g.legenda = e.target.value; })}/><//>
-    <${Field} rot="Personagem"><select id="i-ficha" class="input" value=${i.fichaId || ''} onChange=${e => upd((g, n) => { const nv = e.target.value || null; n.db.fichas.forEach(x => { if (x.retrato === id && x.id !== nv) x.retrato = null; }); g.fichaId = nv; })}><option value="">Nenhum</option>${fichas.map(x => html`<option value=${x.id}>${x.nome}</option>`)}</select><//>
+    <${Field} rot="Personagem"><select id="i-ficha" class="input" value=${i.fichaId || ''} onChange=${e => { const nv = e.target.value || null, alvo = nv && st.db.fichas.find(x => x.id === nv); if (alvo && nv !== i.fichaId && acervoDe(st.db, alvo).length >= MAX_ACERVO) { e.target.value = i.fichaId || ''; return c.toast(`O acervo de ${alvo.nome} já tem ${MAX_ACERVO} imagens.`); } upd((g, n) => { n.db.fichas.forEach(x => { if (x.retrato === id && x.id !== nv) x.retrato = null; }); g.fichaId = nv; g.ordem = Date.now(); }); }}><option value="">Nenhum</option>${fichas.map(x => html`<option value=${x.id}>${x.nome}</option>`)}</select><//>
     <div class="btns">${f && html`<button class="btn" disabled=${f.retrato === id} onClick=${() => { c.mut(n => { n.db.fichas.find(x => x.id === f.id).retrato = id; }); c.toast(`Retrato de ${f.nome} atualizado.`); }}>${f.retrato === id ? 'Já é o retrato' : 'Usar como retrato'}</button>`}
       <button class="btn danger" onClick=${excluir}><${Icon} n="trash"/>Excluir</button></div>
   <//>`;
@@ -1423,6 +1587,7 @@ function App() {
     if (sheet.t === 'compartilhar') Over = html`<${CompartilharSheet} c=${c} o=${sheet}/>`;
     if (sheet.t === 'acoesFicha') Over = html`<${AcoesFicha} c=${c} o=${sheet}/>`;
     if (sheet.t === 'imagem') Over = html`<${ImagemSheet} c=${c} id=${sheet.id}/>`;
+    if (sheet.t === 'foto') Over = html`<${FotoSheet} key=${sheet.fichaId} c=${c} o=${sheet}/>`;
   }
 
   return html`<div class="stage">
