@@ -432,6 +432,29 @@ html:not(.runas-ok) .runa-faixa{display:none}
 .zoom{display:flex;align-items:center;gap:10px}
 .zoom input[type=range]{flex:1;accent-color:var(--acc)}
 @media (min-width:900px){.acervo>*{flex-basis:calc((100% - 32px) / 5)}}
+
+/* ================= Cabeçalho da ficha: NEX, Origem e Classe ================= */
+.fhero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:center}
+.fhero .finfo{grid-column:1 / -1}
+.finfo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px}
+.fi{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fi small{font-size:10px;line-height:1;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.fi b{font-size:14.5px;font-weight:600;line-height:1.2;color:var(--fg)}
+.tema-ficha-de-agente .fi b{color:#f4fbfd}
+.tema-ficha-de-agente .fi small{color:#8fb0b8}
+.nex-sel{position:relative;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.nex-sel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none}
+.nex-sel:hover{filter:brightness(1.2)}
+.nex-sel:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+@media (min-width:900px){
+  .fhero{gap:8px 14px}
+  .fhero .retrato-btn{grid-row:span 2;align-self:start}
+  .fhero .fnome{align-self:end}
+  .fhero .finfo{grid-column:2}
+  .finfo{flex-direction:column;align-items:flex-start;gap:7px}
+  .fi{flex-direction:row;align-items:baseline;gap:10px}
+  .fi small{width:54px;flex:none}
+}
 </style>
 
 <div id="root"><div class="boot">Carregando o protótipo do Kodice…</div></div>
@@ -599,20 +622,20 @@ function seed() {
     itens: [{ id: 'i1', nome: 'Pistola', cat: 'I', espaco: 1, qtd: 1 }, { id: 'i2', nome: 'Machadinha', cat: '0', espaco: 1, qtd: 1 }, { id: 'i3', nome: 'Proteção leve', cat: 'I', espaco: 2, qtd: 1 }, { id: 'i4', nome: 'Lanterna tática', cat: 'I', espaco: 1, qtd: 1 }, { id: 'i5', nome: 'Munição curta', cat: '0', espaco: 1, qtd: 2 }],
     habilidades: [{ id: 'h1', nome: 'Ataque Especial', fonte: 'Classe', custo: 2, desc: 'Gasto PE para melhorar um ataque (minha anotação).' }, { id: 'h2', nome: 'Para Bellum', fonte: 'Origem', custo: 0, desc: 'Anotação do jogador.' }],
     ajustes: { pv: 0, pe: 0, san: 0, defesa: 5 }, aparencia: 'Cicatriz no queixo, jaqueta militar surrada.', historia: 'Ex-sargento. Entrou para a Ordem depois do incidente na Mansão Kurz.',
-    retrato: 'g1', compart: [{ userId: 'u2', nivel: 'editor' }], em: now - 25 * MIN,
+    compart: [{ userId: 'u2', nivel: 'editor' }], em: now - 25 * MIN,
   });
   f1.atual = { pv: 41, pe: 15, san: 27 };
   const f2 = novaFicha({
     id: 'c2', ownerId: 'u1', nome: 'Iris Sato', jogador: 'Ana', classe: 'ocultista', origem: 'teorico', trilha: 'Graduado', patente: 'Recruta', nex: 20,
     atributos: { agi: 1, for: 0, int: 3, pre: 3, vig: 1 }, pericias: { investigacao: 5, ocultismo: 10, vontade: 5, ciencias: 5, intuicao: 5, tecnologia: 5, percepcao: 5 },
     rituais: [{ id: 'r1', nome: 'Compreensão Paranormal', el: 'conhecimento', circ: 1, desc: 'Minha anotação sobre o ritual.' }, { id: 'r2', nome: 'Eletrocussão', el: 'energia', circ: 1, desc: '' }, { id: 'r3', nome: 'Decadência', el: 'morte', circ: 1, desc: '' }],
-    itens: [{ id: 'i6', nome: 'Grimório de anotações', cat: '0', espaco: 1, qtd: 1 }], retrato: 'g3', em: now - 2 * DIA,
+    itens: [{ id: 'i6', nome: 'Grimório de anotações', cat: '0', espaco: 1, qtd: 1 }], em: now - 2 * DIA,
   });
   f2.atual = { pv: 22, pe: 26, san: 31 };
   const f3 = novaFicha({ id: 'c3', ownerId: 'u2', nome: 'Marta Kovač', jogador: 'Lucas', classe: 'especialista', origem: 'agente-saude', trilha: 'Médico de Campo', nex: 50, patente: 'Agente especial', atributos: { agi: 2, for: 1, int: 3, pre: 2, vig: 2 }, pericias: { medicina: 15, intuicao: 10, investigacao: 10, percepcao: 5, furtividade: 5, diplomacia: 5, tecnologia: 5, ciencias: 5, reflexos: 5 }, compart: [{ userId: 'u1', nivel: 'leitor' }], em: now - 3 * DIA });
   f3.atual = { pv: 50, pe: 30, san: 40 };
   return {
-    v: 2, sessao: null, ultimo: 'ordem-paranormal', rascunho: null, favoritos: ['ordem-paranormal'],
+    v: 2, rev: 3, sessao: null, ultimo: 'ordem-paranormal', rascunho: null, favoritos: ['ordem-paranormal'],
     prefs: { tema: 'claro', animacao: true, vibrar: true, ultimoSistema: true },
     favRolagens: [{ id: 'fr1', nome: 'Dano da escopeta', expr: '4d6' }, { id: 'fr2', nome: 'Iniciativa do grupo', expr: '2d20kh1+5' }],
     audit: [{ em: now - 5 * DIA, txt: 'Ana Lima suspendeu Rafael Nunes' }],
@@ -658,7 +681,7 @@ const IC = {
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', pin: 'M9 3h6l-1 6 4 4H6l4-4zM12 13v8', check: 'M5 12l5 5 9-10', x: 'M6 6l12 12M18 6L6 18',
   shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6', more: 'M5 12h.01M12 12h.01M19 12h.01',
   upload: 'M12 16V4M7 9l5-5 5 5M4 20h16', logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', copy: 'M8 8h12v12H8zM4 16V4h12', up: 'M12 19V5M5 12l7-7 7 7',
-  next: 'M9 6l6 6-6 6', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  next: 'M9 6l6 6-6 6', down: 'M6 9l6 6 6-6', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 };
 const Icon = ({ n, s = 20, w = 1.8 }) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=${w} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${IC[n]}/></svg>`;
 const Logo = ({ s = 28 }) => html`<svg width=${s} height=${s} viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4h17a3 3 0 0 1 3 3v21H9a3 3 0 0 1-3-3z"/><path d="M6 25a3 3 0 0 1 3-3h17"/><path d="M16 8l5 6-5 5-5-5z" fill="currentColor" fill-opacity=".25"/></svg>`;
@@ -729,11 +752,17 @@ function BoasVindas({ c }) {
 }
 function Entrar({ c }) {
   const [email, setEmail] = useState('ana@exemplo.com'), [senha, setSenha] = useState('ordem123'), [ver, setVer] = useState(false), [manter, setManter] = useState(true), [erro, setErro] = useState('');
-  const ok = e => { e.preventDefault(); if (senha === 'errada') return setErro('E-mail ou senha incorretos.'); c.login('u1'); };
+  const ok = e => {
+    e.preventDefault();
+    const u = c.st.db.users.find(x => x.email === email.trim().toLowerCase());
+    if (!u || senha === 'errada') return setErro('E-mail ou senha incorretos.');
+    if (u.status === 'suspenso') return setErro('Esta conta está suspensa. Fale com um administrador.');
+    c.login(u.id);
+  };
   return html`<${Top} titulo="Entrar" voltar=${() => c.go('boas-vindas')}/>
   <form class="auth" onSubmit=${ok}>
     <${Field} rot="E-mail"><input id="l-email" class="input" type="email" autocomplete="username" value=${email} onInput=${e => setEmail(e.target.value)}/><//>
-    <${Field} rot="Senha" erro=${erro} dica="No protótipo, a senha “errada” simula uma falha.">
+    <${Field} rot="Senha" erro=${erro} dica="No protótipo, qualquer senha entra: ana@exemplo.com é administradora e lucas@exemplo.com é jogador comum. A senha “errada” simula uma falha.">
       <div class="row"><input id="l-senha" class=${'input grow' + (erro ? ' err' : '')} type=${ver ? 'text' : 'password'} autocomplete="current-password" value=${senha} onInput=${e => { setSenha(e.target.value); setErro(''); }}/>
       <button type="button" class="ib" aria-label=${ver ? 'Ocultar senha' : 'Mostrar senha'} onClick=${() => setVer(!ver)}><${Icon} n="eye"/></button></div>
     <//>
@@ -778,8 +807,7 @@ function Esqueci({ c }) {
    ===================================================================== */
 function Gaveta({ c }) {
   const { st, me } = c;
-  const isAdmin = me.papel === 'admin';
-  const visiveis = SISTEMAS.filter(s => { const v = st.db.sistemas[s.id]; return v !== 'oculto' && (v !== 'beta' || isAdmin) || (isAdmin && v === 'oculto'); });
+  const visiveis = SISTEMAS.filter(s => ['ativo', 'em_breve'].includes(st.db.sistemas[s.id]));
   const ordem = [...visiveis].sort((a, b) => (st.favoritos.includes(b.id) - st.favoritos.includes(a.id)));
   const minhas = id => st.db.fichas.filter(f => f.ownerId === me.id && f.systemId === id && !f.arquivada);
   const ultimaF = st.db.fichas.filter(f => (f.ownerId === me.id || f.compart.some(x => x.userId === me.id)) && f.systemId === st.ultimo && !f.arquivada).sort((a, b) => b.em - a.em)[0];
@@ -796,12 +824,12 @@ function Gaveta({ c }) {
       </button></section>`}
     <section class="list grade2"><div class="h-sec"><h3>Sistemas</h3></div>
       ${ordem.map(s => {
-        const status = st.db.sistemas[s.id], aberto = status === 'ativo' || status === 'beta', fav = st.favoritos.includes(s.id);
+        const status = st.db.sistemas[s.id], aberto = status === 'ativo', fav = st.favoritos.includes(s.id);
         return html`<div style="position:relative" key=${s.id}>
           <button class="syscard" style=${{ '--c': s.marca }} aria-disabled=${aberto ? 'false' : 'true'} onClick=${() => !aberto ? c.toast(`${s.nome} ainda não está disponível.`) : s.id !== 'ordem-paranormal' ? c.toast(`O módulo de ${s.nome} ainda não existe no protótipo; o status só controla quem vê o cartão.`) : c.abrirSistema(s.id)}>
             <span class="sysart"><${SysArt} tipo=${s.arte}/></span>
             <span class="grow" style="padding-right:30px"><span class="sysname" style="display:block">${s.nome}</span><span class="small muted" style="display:block;margin:2px 0 6px">${s.sub}</span>
-              <span class="chips">${status === 'ativo' ? html`<span class="chip">${minhas(s.id).length} ficha${minhas(s.id).length === 1 ? '' : 's'}</span>` : status === 'beta' ? html`<span class="chip warn">Beta</span>` : status === 'oculto' ? html`<span class="chip bad">Oculto (só admin)</span>` : html`<span class="chip">Em breve</span>`}</span></span>
+              <span class="chips">${status === 'ativo' ? html`<span class="chip">${minhas(s.id).length} ficha${minhas(s.id).length === 1 ? '' : 's'}</span>` : html`<span class="chip">Em breve</span>`}</span></span>
           </button>
           <button class=${'ib star' + (fav ? ' on' : '')} aria-label=${fav ? 'Remover dos favoritos' : 'Favoritar sistema'} aria-pressed=${fav ? 'true' : 'false'} style=${fav ? { color: s.marca } : {}} onClick=${() => c.mut(n => { n.favoritos = fav ? n.favoritos.filter(x => x !== s.id) : [...n.favoritos, s.id]; })}><${Icon} n="star" s=${18}/></button>
         </div>`;
@@ -940,6 +968,14 @@ function Ficha({ c }) {
     upd(g => { g.atual[k] = depois; });
     c.undoToast(`${f.id}:${k}`, antes, `${k.toUpperCase()} ${depois}/${max}`, prev => upd(g => { g.atual[k] = prev; }));
   };
+  // NEX escolhido na lista: PV, PE e SAN máximos são recalculados e os valores atuais acompanham a diferença
+  const mudarNex = novo => {
+    if (novo === f.nex) return;
+    const a = derivar(f), b = derivar({ ...f, nex: novo }), antes = { nex: f.nex, atual: { ...f.atual } };
+    upd(g => { g.nex = novo; for (const k of ['pv', 'pe', 'san']) g.atual[k] = clamp(g.atual[k] + b[k] - a[k], 0, b[k]); });
+    const lembrete = novo > f.nex ? NEX_LISTA.filter(n => n > f.nex && n <= novo && LEMBRETES_NEX[n]).map(n => LEMBRETES_NEX[n]) : [];
+    c.toast(`NEX ${novo}%: PV ${b.pv}, PE ${b.pe}, SAN ${b.san}.${lembrete.length ? ' Lembrete: ' + [...new Set(lembrete)].join(', ').toLowerCase() + '.' : ''}`, { rot: 'Desfazer', fn: () => upd(g => { g.nex = antes.nex; g.atual = antes.atual; }) });
+  };
   const gastarPE = (custo, oque) => {
     if (f.atual.pe < custo) return c.toast(`PE insuficiente: ${oque} custa ${custo} PE e você tem ${f.atual.pe}.`);
     delta('pe', -custo);
@@ -967,9 +1003,14 @@ function Ficha({ c }) {
     <div class="fhero">
       <button class="retrato-btn" aria-label=${(podeEditar && !f.retrato ? 'Adicionar foto de ' : 'Foto de ') + f.nome} onClick=${() => c.abrir({ t: 'foto', fichaId: f.id })}>
         <${Retrato} f=${f} imgs=${st.db.imagens} s=${72}/>${podeEditar && !st.db.imagens.some(i => i.id === f.retrato) && html`<span class="retrato-mais"><${Icon} n="plus" s=${15} w=${2.4}/></span>`}</button>
-      <div class="grow" style=${!podeEditar ? { paddingTop: '22px' } : {}}><h1>${f.nome}</h1>
-        <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><span class="nex">NEX ${f.nex}%</span><span class="small muted">${CLASSES[f.classe].n}${f.trilha ? ' · ' + f.trilha : ''}</span></div>
-        <div class="small faint">Origem: ${ORI[f.origem]?.n || 'não informada'}</div></div>
+      <div class="fnome" style=${!podeEditar ? { paddingTop: '22px' } : {}}><h1>${f.nome}</h1></div>
+        <div class="finfo">
+          ${podeEditar ? html`<label class="nex nex-sel" title="Mudar o NEX"><span>NEX ${f.nex}%</span><${Icon} n="down" s=${14} w=${2.6}/>
+            <select aria-label="NEX do personagem" value=${f.nex} onChange=${e => mudarNex(+e.target.value)}>${NEX_LISTA.map(n => html`<option value=${n}>NEX ${n}%</option>`)}</select></label>`
+          : html`<span class="nex">NEX ${f.nex}%</span>`}
+          <span class="fi"><small>Origem</small><b>${ORI[f.origem]?.n || 'Não informada'}</b></span>
+          <span class="fi"><small>Classe</small><b>${CLASSES[f.classe].n}${f.trilha ? ' · ' + f.trilha : ''}</b></span>
+        </div>
     </div>
     </div>
     <div class="list" style="gap:6px">${[['pv', 'PV', 'var(--pv)'], ['pe', 'PE', 'var(--pe)'], ['san', 'SAN', 'var(--san)']].map(([k, l, cor]) => html`
@@ -1445,9 +1486,9 @@ function Admin({ c }) {
         <div class="row"><select class="input grow" aria-label=${'Papel de ' + u.nome} disabled=${eu} value=${u.papel} onChange=${e => setPapelU(u, e.target.value)}><option value="user">Usuário</option><option value="admin">Administrador</option></select>
           <button class=${'btn sm' + (u.status === 'ativo' ? ' danger' : '')} disabled=${eu} onClick=${() => setStatus(u)}>${u.status === 'ativo' ? 'Suspender' : 'Reativar'}</button></div></div>`; })}</div>
       <p class="hint">Você não pode alterar o próprio papel nem se suspender.</p>`}
-    ${aba === 'sistemas' && html`<p class="hint" style="margin:0">Beta: só administradores veem. Em breve: aparece, mas não abre. Oculto: some da gaveta.</p>
+    ${aba === 'sistemas' && html`<p class="hint" style="margin:0">Ativo: aparece na tela inicial e pode ser usado. Em breve: aparece, mas não abre. Desativado: não aparece na tela inicial.</p>
       <div class="divide">${SISTEMAS.map(s => html`<div class="row" style="padding:12px 0" key=${s.id}><span style=${{ color: s.marca }}><${SysArt} tipo=${s.arte} s=${28}/></span><span class="grow"><b>${s.nome}</b></span>
-        <select class="input" style="width:auto" aria-label=${'Status de ' + s.nome} value=${st.db.sistemas[s.id]} onChange=${e => { const v = e.target.value; c.mut(n => { n.db.sistemas[s.id] = v; }); audit(`mudou ${s.nome} para ${v}`); }}>${[['ativo', 'Ativo'], ['beta', 'Beta'], ['em_breve', 'Em breve'], ['oculto', 'Oculto']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div>`)}</div>`}
+        <select class="input" style="width:auto" aria-label=${'Status de ' + s.nome} value=${st.db.sistemas[s.id]} onChange=${e => { const v = e.target.value; c.mut(n => { n.db.sistemas[s.id] = v; }); audit(`mudou ${s.nome} para ${v}`); }}>${[['ativo', 'Ativo'], ['em_breve', 'Em breve'], ['desativado', 'Desativado']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div>`)}</div>`}
     ${aba === 'auditoria' && html`<div class="divide">${st.audit.map(a => html`<div style="padding:10px 0"><span>${a.txt}</span><br/><span class="small faint">${rel(a.em)}</span></div>`)}</div>`}
   </main>`;
 }
@@ -1540,11 +1581,23 @@ function FundoOrdem() {
   </svg></div>`;
 }
 
+/* Atualiza dados guardados por versões anteriores do protótipo */
+function migrar(s) {
+  const status = { oculto: 'desativado', beta: 'em_breve' };
+  for (const k in s.db.sistemas) s.db.sistemas[k] = status[s.db.sistemas[k]] || s.db.sistemas[k];
+  if (!(s.rev >= 3)) {
+    // os retratos de exemplo eram silhuetas desenhadas, não fotos: as fichas voltam a ficar sem foto
+    s.db.fichas.forEach(f => { const im = s.db.imagens.find(i => i.id === f.retrato); if (im && ['g1', 'g3'].includes(im.id) && im.src.startsWith('data:image/svg+xml')) f.retrato = null; });
+    s.rev = 3;
+  }
+  return s;
+}
+
 /* =====================================================================
    App
    ===================================================================== */
 function App() {
-  const [st, setSt] = useState(() => { const s = lsGet(); return s && s.v === 2 ? s : seed(); });
+  const [st, setSt] = useState(() => { const s = lsGet(); return s && s.v === 2 ? migrar(s) : seed(); });
   const [nav, setNav] = useState(() => st.sessao ? (st.prefs.ultimoSistema && st.ultimo && st.db.sistemas[st.ultimo] === 'ativo' ? { tela: 'sistema', sys: st.ultimo, aba: 'fichas' } : { tela: 'gaveta' }) : { tela: 'boas-vindas' });
   const [sheet, setSheet] = useState(null), [toast, setToast] = useState(null);
   const tRef = useRef(), undoRef = useRef(null), avisouQuota = useRef(false), stRef = useRef(st);
@@ -1565,7 +1618,7 @@ function App() {
     abrirFicha: id => { const f = st.db.fichas.find(x => x.id === id); mut(n => { n.ultimo = f.systemId; }); setSheet(null); setNav({ tela: 'ficha', sys: f.systemId, fichaId: id, fab: 'status' }); },
     novaFicha: () => go('criar'),
     novaNota: fichaId => { const n0 = { id: uid(), ownerId: st.sessao, systemId: nav.sys, fichaId, titulo: '', tags: [], fixada: false, texto: '', em: Date.now() }; mut(n => { n.db.notas.push(n0); }); go('nota', { notaId: n0.id, deFicha: fichaId || undefined }); },
-    voltarApp: () => nav.sys && st.db.sistemas[nav.sys] !== 'em_breve' ? go('sistema', { aba: 'fichas' }) : go('gaveta'),
+    voltarApp: () => nav.sys && st.db.sistemas[nav.sys] === 'ativo' ? go('sistema', { aba: 'fichas' }) : go('gaveta'),
     rolar: spec => setSheet({ t: 'rolagem', spec, k: uid() }),
     logRolagem: (spec, expr, r) => mut(n => { n.db.rolagens.unshift({ id: uid(), userId: n.sessao, systemId: nav.sys || 'ordem-paranormal', fichaId: spec.fichaId || null, label: spec.label, expr: r.expr, dados: resumoDados(r), total: r.total, em: Date.now() }); n.db.rolagens = n.db.rolagens.slice(0, 100); }),
     undoToast: (chave, antes, msg, restaurar) => { const u = undoRef.current && undoRef.current.chave === chave ? undoRef.current : { chave, antes }; undoRef.current = u; mostrar(msg, { rot: 'Desfazer', fn: () => { restaurar(u.antes); undoRef.current = null; } }); },
@@ -1573,6 +1626,7 @@ function App() {
 
   let Tela;
   if (!me && !['boas-vindas', 'entrar', 'cadastro', 'esqueci'].includes(nav.tela)) Tela = BoasVindas;
+  else if (nav.tela === 'admin' && me.papel !== 'admin') Tela = Perfil; // a administração só existe para quem é administrador
   else Tela = { 'boas-vindas': BoasVindas, entrar: Entrar, cadastro: Cadastro, esqueci: Esqueci, gaveta: Gaveta, sistema: Sistema, criar: Criar, ficha: Ficha, nota: NotaEditor, perfil: Perfil, 'perfil-editar': PerfilEditar, admin: Admin }[nav.tela];
   const sys = nav.sys && ['sistema', 'ficha', 'criar', 'nota'].includes(nav.tela) ? SYS[nav.sys] : null;
   const tema = 'tema-' + (sys ? sys.tema : 'kodice');
