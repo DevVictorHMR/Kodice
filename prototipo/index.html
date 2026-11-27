@@ -21,7 +21,7 @@
   --r:4px; --ink-shadow:0 1px 0 rgba(60,40,20,.12);
 }
 /* Temas: o .phone recebe a classe tema-<id>.
-   tema-kodice = núcleo (login, gaveta, perfil): pergaminho de livro de RPG, com textura.
+   tema-kodice = núcleo (login, gaveta, perfil): grimório de couro vinho com gravação dourada.
    tema-ficha-de-agente = Ordem Paranormal: pedra azul-petróleo, brilho ciano, sangue e runas do alfabeto paranormal.
    Os blocos completos de cada tema ficam no fim desta folha. */
 *,*::before,*::after{box-sizing:border-box}
@@ -303,35 +303,63 @@ mark{background:color-mix(in srgb,var(--acc) 35%,transparent);color:inherit;bord
   .ftabs .pills{margin-inline:0;padding-inline:0}
   .attrs{gap:10px}
 }
-/* ================= Tema do núcleo · pergaminho ================= */
+/* ================= Tema do núcleo · grimório de couro =================
+   Capa de livro em couro vinho, gravação dourada, costura e cantoneiras de metal.
+   A arte do fundo (moldura, cantoneiras e brasão) fica no componente FundoGrimorio. */
 .phone.tema-kodice{
-  color-scheme: light;
-  --bg:#e4d2ab; --panel:#dcc69b; --s1:#f2e6c9; --s2:#e9d8b2; --s3:#d6bf91; --line:#a8895a;
-  --fg:#2b1d10; --muted:#5c4630; --faint:#86704f; --brass:#8a6414; --acc:#8c2a1c; --on-acc:#f7ecd4;
-  --pv:#9c2a1f; --pe:#8a6414; --san:#2f4e7a; --ok:#3f6b2a; --warn:#8a6414; --bad:#9c2a1f;
+  color-scheme: dark;
+  --bg:#3d1214; --panel:#2a0b0c; --s1:#3a1315; --s2:#461a1b; --s3:#5a2324; --line:#7d5c2a;
+  --fg:#f3e2c4; --muted:#d6bd94; --faint:#a98d67; --brass:#d4af55; --acc:#d9b45c; --on-acc:#2a0b0c;
+  --ouro:#c9a54a; --ouro-claro:#ecd189;
+  --pv:#f07d6a; --pe:#e3b55a; --san:#a9b8f0; --ok:#93c97c; --warn:#e3b55a; --bad:#ff8f7d;
   --f-display:'IM Fell English SC', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --f-mono:'IM Fell English', 'Palatino Linotype', Georgia, serif;
-  --ink-shadow:0 1px 3px rgba(70,45,15,.22);
-  --painel-trans:rgba(214,190,145,.88);
+  --ink-shadow:0 2px 6px rgba(0,0,0,.35);
+  --painel-trans:rgba(31,8,9,.8);
+  --brilho:0 0 12px rgba(217,180,92,.35);
   background:
-    radial-gradient(125% 95% at 50% 42%, transparent 52%, rgba(92,58,20,.42) 100%),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='4' seed='11'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .27  0 0 0 0 .09  1.4 0 0 0 -.62'/></filter><rect width='700' height='700' filter='url(%23m)'/></svg>"),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .21  0 0 0 0 .08  0 0 0 .34 0'/></filter><rect width='240' height='240' filter='url(%23g)'/></svg>"),
-    #e4d2ab;
+    radial-gradient(60% 42% at 50% 38%, rgba(170,62,52,.2), transparent 72%),
+    radial-gradient(130% 100% at 50% 45%, transparent 42%, rgba(8,0,0,.72) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.007' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .07  0 0 0 0 .01  0 0 0 0 .01  1.5 0 0 0 -.6'/></filter><rect width='600' height='600' filter='url(%23m)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='c'><feTurbulence type='fractalNoise' baseFrequency='.19' numOctaves='2' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .05  0 0 0 0 .01  0 0 0 0 .01  2.6 0 0 0 -1.25'/></filter><rect width='220' height='220' filter='url(%23c)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .85  0 0 0 0 .55  0 0 0 0 .45  0 0 0 .13 0'/></filter><rect width='200' height='200' filter='url(%23g)'/></svg>"),
+    #4a1618;
 }
-.tema-kodice .top{border-bottom:3px double #7a5d33}
-.tema-kodice .tabbar{border-top:3px double #7a5d33}
-.tema-kodice .top h2,.tema-kodice .hero-auth h1,.tema-kodice .hello h1{font-family:var(--f-display);font-weight:400;letter-spacing:.02em}
+.tema-kodice .top{border-bottom:3px double var(--ouro)}
+.tema-kodice .tabbar{border-top:3px double var(--ouro)}
+.tema-kodice .top h2,.tema-kodice .hero-auth h1,.tema-kodice .hello h1{font-family:var(--f-display);font-weight:400;letter-spacing:.02em;color:var(--ouro-claro);text-shadow:0 2px 3px rgba(0,0,0,.55)}
 .tema-kodice .hero-auth h1{font-size:34px;line-height:1.1}
 .tema-kodice .hero-auth h1::after{content:"";display:block;width:120px;height:9px;margin-top:14px;
-  background:radial-gradient(circle,#7a5d33 2.5px,transparent 3px) center/9px 9px no-repeat,linear-gradient(#7a5d33,#7a5d33) center/100% 1px no-repeat}
+  background:radial-gradient(circle,var(--ouro) 2.5px,transparent 3px) center/9px 9px no-repeat,linear-gradient(var(--ouro),var(--ouro)) center/100% 1px no-repeat}
 .tema-kodice .logo b{font-size:24px;letter-spacing:.16em}
-.tema-kodice .card,.tema-kodice .syscard,.tema-kodice .cont,.tema-kodice .stat,.tema-kodice .fcard,.tema-kodice .ncard{background:rgba(246,236,212,.72);border-color:rgba(122,93,51,.55)}
-.tema-kodice .sysart{background:rgba(246,236,212,.6);border-style:solid;border-color:color-mix(in srgb,var(--c) 45%,#a8895a)}
-.tema-kodice .input{background:rgba(246,236,212,.55)}
-.tema-kodice .btn.pri{box-shadow:inset 0 0 0 1px rgba(255,235,200,.25),0 1px 3px rgba(70,20,10,.35)}
-.tema-kodice .portrait{border-color:#f4ead2;transform:none;box-shadow:0 0 0 1px #7a5d33,0 2px 5px rgba(60,35,10,.3)}
-.tema-kodice .avatar{box-shadow:0 0 0 2px #f4ead2,0 0 0 3px #7a5d33}
+.tema-kodice .marca-k{color:var(--ouro)}
+.tema-kodice .marca-k b{color:var(--ouro-claro);text-shadow:0 2px 3px rgba(0,0,0,.6),0 0 14px rgba(217,180,92,.25)}
+.tema-kodice .h-sec h3{color:var(--ouro)}
+.tema-kodice .card,.tema-kodice .syscard,.tema-kodice .cont,.tema-kodice .stat,.tema-kodice .fcard,.tema-kodice .ncard{background:rgba(32,8,9,.74);border-color:rgba(201,165,74,.5);box-shadow:inset 0 0 0 3px rgba(32,8,9,.74),inset 0 0 0 4px rgba(201,165,74,.22),0 3px 10px rgba(0,0,0,.35)}
+.tema-kodice .syscard:hover,.tema-kodice .cont:hover{border-color:var(--ouro);box-shadow:inset 0 0 0 3px rgba(32,8,9,.74),inset 0 0 0 4px rgba(201,165,74,.4),var(--brilho)}
+.tema-kodice .sysart{background:rgba(20,4,5,.55);border-style:solid;border-color:color-mix(in srgb,var(--c) 55%,var(--ouro))}
+.tema-kodice .input{background:rgba(20,4,5,.45)}
+.tema-kodice .btn{background:rgba(32,8,9,.7);border-color:rgba(201,165,74,.55)}
+.tema-kodice .btn.pri{background:linear-gradient(180deg,#e6c470,#b8913c);border-color:#8a6a2a;color:#2a0b0c;box-shadow:inset 0 1px 0 rgba(255,240,200,.5),0 2px 6px rgba(0,0,0,.45)}
+.tema-kodice .btn.danger{background:rgba(32,8,9,.7)}
+.tema-kodice .btn.ghost{background:none}
+.tema-kodice .portrait{border-color:var(--ouro);transform:none;background-color:#2a0b0c;box-shadow:0 0 0 1px #5c4214,0 2px 6px rgba(0,0,0,.45)}
+.tema-kodice .avatar{box-shadow:0 0 0 2px var(--ouro),0 0 0 3px #2a0b0c}
+.tema-kodice .sheet{background:#2a0b0c;border-top-color:var(--ouro)}
+.tema-kodice .switch:not([aria-checked="true"]) i{background:#5a2324}
+
+/* Arte do fundo do grimório */
+.fundo-grim{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.fundo-grim .filete{position:absolute;inset:5px;border:3px double rgba(201,165,74,.55);border-radius:4px}
+.fundo-grim .costura{position:absolute;inset:12px;border:1.5px dashed rgba(236,196,150,.2);border-radius:3px}
+.fundo-grim .canto{position:absolute;width:58px;height:58px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+.fundo-grim .canto.tl{left:0;top:0}
+.fundo-grim .canto.tr{right:0;top:0;transform:scaleX(-1)}
+.fundo-grim .canto.bl{left:0;bottom:0;transform:scaleY(-1)}
+.fundo-grim .canto.br{right:0;bottom:0;transform:scale(-1,-1)}
+.fundo-grim .selo{position:absolute;left:50%;top:48%;width:max(125vmin,520px);max-width:980px;height:auto;transform:translate(-50%,-50%)}
+.fundo-grim .anel{transform-origin:0 0;animation:girar 400s linear infinite}
+@media (min-width:900px){.fundo-grim .canto{width:84px;height:84px}.fundo-grim .filete{inset:8px}.fundo-grim .costura{inset:17px}}
 
 /* ================= Tema Ordem Paranormal · Ficha de Agente ================= */
 .phone.tema-ficha-de-agente{
@@ -403,7 +431,7 @@ html:not(.runas-ok) .runa-faixa{display:none}
 .sheet-h .portrait{flex:none}
 .moldura{border:5px solid #d9cfb8;border-radius:2px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .tema-ficha-de-agente .moldura{border-color:#c4d6da}
-.tema-kodice .moldura{border-color:#f4ead2}
+.tema-kodice .moldura{border-color:var(--ouro)}
 .foto-main{display:block;position:relative;width:min(100%,340px);aspect-ratio:1;margin:0 auto;padding:0;background-color:var(--s2);background-repeat:no-repeat;cursor:pointer;color:var(--fg);font:inherit}
 .foto-main[aria-pressed="true"]{box-shadow:0 0 0 2px var(--acc),var(--brilho,0 3px 10px rgba(0,0,0,.35))}
 .foto-vazia{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;border:2px dashed var(--line);background:color-mix(in srgb,var(--s2) 80%,transparent);text-align:center}
@@ -417,7 +445,7 @@ html:not(.runas-ok) .runa-faixa{display:none}
 .acervo .vazio{display:grid;place-items:center;border:2px dashed var(--line);background:color-mix(in srgb,var(--s2) 70%,transparent);color:var(--muted)}
 .acervo .vazio:hover{border-color:var(--acc);color:var(--acc)}
 .acervo .img{border:3px solid #c4d6da;background:var(--s2) center/cover no-repeat}
-.tema-kodice .acervo .img{border-color:#f4ead2}
+.tema-kodice .acervo .img{border-color:var(--ouro)}
 .acervo .img[aria-pressed="true"]{box-shadow:0 0 0 2px var(--acc),var(--brilho,none)}
 .novo-prev{display:block;max-width:100%;max-height:280px;margin:0 auto;object-fit:contain}
 .check{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
@@ -592,10 +620,10 @@ const dadosDe = v => v >= 1 ? `${v}d20kh1` : `${2 - v}d20kl1`;
 
 /* SystemDefinition do núcleo: só o OP está ativo; os demais declaram apenas identidade */
 const SISTEMAS = [
-  { id: 'ordem-paranormal', nome: 'Ordem Paranormal RPG', sub: 'Investigação e horror paranormal · d20', tema: 'ficha-de-agente', cor: '#7fd6e8', marca: '#1b6676', arte: 'sigilo' },
-  { id: 'dnd5e', nome: 'Dungeons & Dragons 5e', sub: 'Fantasia heroica · conteúdo SRD 5.1', cor: '#e2763d', marca: '#9a4318', tema: 'kodice', arte: 'icosa' },
-  { id: 'coc7', nome: 'O Chamado de Cthulhu', sub: 'Horror cósmico · d100', cor: '#3fb5a0', marca: '#16705f', tema: 'kodice', arte: 'ondas' },
-  { id: 't20', nome: 'Tormenta20', sub: 'Fantasia épica nacional · d20', cor: '#d8a23c', marca: '#7d5a0f', tema: 'kodice', arte: 'raio' },
+  { id: 'ordem-paranormal', nome: 'Ordem Paranormal RPG', sub: 'Investigação e horror paranormal · d20', tema: 'ficha-de-agente', cor: '#7fd6e8', marca: '#7fd6e8', arte: 'sigilo' },
+  { id: 'dnd5e', nome: 'Dungeons & Dragons 5e', sub: 'Fantasia heroica · conteúdo SRD 5.1', cor: '#e2763d', marca: '#ee9a6c', tema: 'kodice', arte: 'icosa' },
+  { id: 'coc7', nome: 'O Chamado de Cthulhu', sub: 'Horror cósmico · d100', cor: '#3fb5a0', marca: '#63ccb6', tema: 'kodice', arte: 'ondas' },
+  { id: 't20', nome: 'Tormenta20', sub: 'Fantasia épica nacional · d20', cor: '#d8a23c', marca: '#e6bb5c', tema: 'kodice', arte: 'raio' },
 ];
 const SYS = Object.fromEntries(SISTEMAS.map(s => [s.id, s]));
 
@@ -756,7 +784,7 @@ function BoasVindas({ c }) {
       <button class="btn full" onClick=${() => c.go('entrar')}>Já tenho conta</button>
       <div class="btns"><button class="btn sm" disabled title="Em breve">Google · em breve</button><button class="btn sm" disabled title="Em breve">Discord · em breve</button></div>
     </div>
-    <p class="note-proto">Protótipo: os dados ficam só neste navegador. Use qualquer e-mail para entrar.</p>
+    <p class="note-proto">Protótipo: os dados ficam só neste navegador. Para entrar, use ana@exemplo.com (administradora) ou lucas@exemplo.com (jogador), com qualquer senha.</p>
   </div>`;
 }
 function Entrar({ c }) {
@@ -1428,7 +1456,7 @@ function Perfil({ c }) {
       <div class="chips" style="margin-top:6px">${me.papel === 'admin' && html`<span class="chip acc"><${Icon} n="shield" s=${12}/> Administrador</span>`}${me.verificado ? html`<span class="chip ok">E-mail verificado</span>` : html`<button class="chip warn" style="border:0" onClick=${() => c.toast('Enviamos um novo link de verificação.')}>Verificar e-mail</button>`}</div></div></div>
     ${me.bio && html`<p style="margin:0">${me.bio}</p>`}
     <div class="row"><span class="small faint grow">Membro desde ${new Date(me.desde).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</span><button class="btn sm" onClick=${() => c.go('perfil-editar')}><${Icon} n="edit" s=${16}/>Editar perfil</button></div>
-    <section class="card divide" style="padding-block:2px">${SISTEMAS.filter(s => st.db.sistemas[s.id] === 'ativo').map(s => html`<div class="row" style=${{ padding: '10px 0', color: s.marca }}><${SysArt} tipo=${s.arte} s=${22}/><span class="grow" style="color:var(--fg)">${s.nome}</span><b class="mono" style="color:var(--fg)">${st.db.fichas.filter(f => f.ownerId === me.id && f.systemId === s.id).length} fichas</b></div>`)}</section>
+    <section class="card divide" style="padding-block:2px">${SISTEMAS.filter(s => st.db.sistemas[s.id] === 'ativo').map(s => html`<div class="row" style=${{ padding: '10px 0', color: s.marca }}><${SysArt} tipo=${s.arte} s=${22}/><span class="grow" style="color:var(--fg)">${s.nome}</span><b style="color:var(--fg)">${((n) => `${n} ficha${n === 1 ? '' : 's'}`)(st.db.fichas.filter(f => f.ownerId === me.id && f.systemId === s.id).length)}</b></div>`)}</section>
 
     <section class="list"><div class="h-sec"><h3>Preferências</h3></div>
       <div class="card divide" style="padding-block:2px">
@@ -1565,6 +1593,53 @@ function AcoesFicha({ c, o }) {
   <//>`;
 }
 
+/* Fundo do núcleo: capa de grimório com filete dourado, costura, cantoneiras de metal
+   e um brasão gravado no couro (sombra escura + ouro fraco dão o efeito de relevo). */
+const ANEL_K = 'kodice ✦ fichas ✦ campanhas ✦ personagens ✦ ';
+function Canto({ k }) {
+  return html`<svg class=${'canto ' + k} viewBox="0 0 64 64">
+    <path d="M0 0H62Q55 5 47 8Q31 13 23 23Q13 31 8 47Q5 55 0 62Z" fill="url(#ouro-k)" stroke="#4a3410" stroke-width="1"/>
+    <path d="M6 6H44Q30 11 22 22Q11 30 6 44Z" fill="none" stroke="#6b4c18" stroke-width="1.2"/>
+    <path d="M10 22Q16 16 22 10M14 30Q24 24 30 14" fill="none" stroke="#7a5a20" stroke-width="1" stroke-linecap="round"/>
+    ${[[9, 9], [33, 7], [7, 33]].map(([x, y]) => html`<circle cx=${x} cy=${y} r="2.8" fill="#f1d891" stroke="#4a3410" stroke-width="1"/>`)}
+  </svg>`;
+}
+function FundoGrimorio() {
+  const pts = (r, n, rot = 0) => Array.from({ length: n }, (_, i) => { const a = (rot + i * 360 / n) * Math.PI / 180; return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+  return html`<div class="fundo-grim" aria-hidden="true">
+    <svg class="selo" viewBox="-220 -220 440 440">
+      <defs>
+        <linearGradient id="ouro-k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3db94"/><stop offset=".45" stop-color="#c9a24a"/><stop offset="1" stop-color="#7d5a1f"/></linearGradient>
+        <path id="anel-k" d="M0,-170 a170,170 0 1,1 0,340 a170,170 0 1,1 0,-340"/>
+        <g id="selo-k" fill="none">
+          <circle r="150" stroke-width="1.6"/>
+          <polygon points=${pts(138, 4, -90)} stroke-width="1.4"/>
+          <polygon points=${pts(138, 4, -45)} stroke-width="1.4"/>
+          <circle r="104" stroke-width="1" stroke-dasharray="2 5"/>
+          <path d="M0,-92 L92,0 L0,92 L-92,0Z" stroke-width="3.2"/>
+          <path d="M0,-56 L56,0 L0,56 L-56,0Z" stroke-width="1.6"/>
+          <circle r="11" fill="currentColor" stroke="none"/>
+          ${[0, 90, 180, 270].map(a => html`<circle cx=${(120 * Math.cos(a * Math.PI / 180)).toFixed(1)} cy=${(120 * Math.sin(a * Math.PI / 180)).toFixed(1)} r="5" fill="currentColor" stroke="none"/>`)}
+        </g>
+        <g id="anel-k-g" fill="none">
+          <circle r="200" stroke-width="2.2"/>
+          <circle r="190" stroke-width="7" stroke-dasharray="1.2 7"/>
+          <circle r="182" stroke-width="1"/>
+          <text font-size="15" letter-spacing="4" fill="currentColor" stroke="none" style="font-family:'IM Fell English SC',Georgia,serif"><textPath href="#anel-k">${ANEL_K.repeat(3).toUpperCase()}</textPath></text>
+        </g>
+      </defs>
+      <g class="anel">
+        <use href="#anel-k-g" stroke="rgba(0,0,0,.5)" color="rgba(0,0,0,.5)" transform="translate(0,2.5)"/>
+        <use href="#anel-k-g" stroke="rgba(214,175,90,.26)" color="rgba(214,175,90,.26)"/>
+      </g>
+      <use href="#selo-k" stroke="rgba(0,0,0,.5)" color="rgba(0,0,0,.5)" transform="translate(0,2.5)"/>
+      <use href="#selo-k" stroke="rgba(214,175,90,.3)" color="rgba(214,175,90,.3)"/>
+    </svg>
+    <span class="filete"></span><span class="costura"></span>
+    ${['tl', 'tr', 'bl', 'br'].map(k => html`<${Canto} k=${k}/>`)}
+  </div>`;
+}
+
 /* Fundo do tema da Ordem: moldura hexagonal em pedra, círculo com triângulo invertido e um anel
    de texto escrito no alfabeto paranormal (fonte do alfabeto; nenhuma runa desenhada à mão). */
 const ANEL = 'a ordem protege a realidade do outro lado kodice ';
@@ -1656,6 +1731,7 @@ function App() {
   return html`<div class="stage">
     <div class=${'phone ' + tema} style=${sys ? { '--acc': sys.cor } : {}}>
       ${sys && sys.tema === 'ficha-de-agente' && html`<${FundoOrdem}/>`}
+      ${!sys && html`<${FundoGrimorio}/>`}
       <${Tela} c=${c}/>
       ${Over}
       ${toast && html`<div class="toast" role="status" key=${toast.id}><span class="grow">${toast.msg}</span>${toast.acao && html`<button onClick=${() => { toast.acao.fn(); setToast(null); }}>${toast.acao.rot}</button>`}</div>`}
