@@ -433,6 +433,13 @@ html:not(.runas-ok) .runa-faixa{display:none}
 .zoom input[type=range]{flex:1;accent-color:var(--acc)}
 @media (min-width:900px){.acervo>*{flex-basis:calc((100% - 32px) / 5)}}
 
+/* ================= Marca no cabeçalho da tela inicial ================= */
+.top.top-marca{min-height:80px;gap:12px}
+.marca-k{flex:1;min-width:0;display:flex;align-items:center;gap:12px;color:var(--acc)}
+.marca-k svg{flex:none;filter:drop-shadow(0 1px 2px rgba(60,20,10,.35))}
+.marca-k b{font:400 32px/1 var(--f-display);letter-spacing:.16em;color:var(--fg);text-shadow:var(--ink-shadow)}
+@media (min-width:900px){.top.top-marca{min-height:88px}.marca-k b{font-size:36px}}
+
 /* ================= Cabeçalho da ficha: NEX, Origem e Classe ================= */
 .fhero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:center}
 .fhero .finfo{grid-column:1 / -1}
@@ -727,7 +734,9 @@ const Seg = ({ val, set, ops, rot }) => html`<div class="seg" role="group" aria-
 const Pills = ({ val, set, ops, rot }) => html`<div class="pills" role="group" aria-label=${rot}>${ops.map(([v, l]) => html`<button aria-pressed=${val === v ? 'true' : 'false'} onClick=${() => set(v)}>${l}</button>`)}</div>`;
 const Stepper = ({ v, set, min = -99, max = 99, rot }) => html`<span class="stepper" role="group" aria-label=${rot}><button aria-label=${'Diminuir ' + rot} disabled=${v <= min} onClick=${() => set(v - 1)}><${Icon} n="minus" s=${16}/></button><b>${v}</b><button aria-label=${'Aumentar ' + rot} disabled=${v >= max} onClick=${() => set(v + 1)}><${Icon} n="plus" s=${16}/></button></span>`;
 const Busca = ({ v, set, ph }) => html`<div class="search"><${Icon} n="search" s=${18}/><input class="input" type="search" placeholder=${ph} aria-label=${ph} value=${v} onInput=${e => set(e.target.value)}/></div>`;
-const Top = ({ titulo, voltar, sys, children }) => html`<header class="top">
+const Top = ({ titulo, voltar, sys, marca, children }) => marca
+  ? html`<header class="top top-marca"><span class="marca-k"><${Logo} s=${42}/><b>Kodice</b></span>${children}</header>`
+  : html`<header class="top">
   ${voltar ? html`<button class="ib" aria-label="Voltar" onClick=${voltar}><${Icon} n="back"/></button>` : html`<span class="logo" style="padding-left:6px"><${Logo} s=${24}/></span>`}
   <h2 class=${sys ? 'sys' : ''}>${titulo}</h2>${children}</header>`;
 
@@ -812,7 +821,7 @@ function Gaveta({ c }) {
   const minhas = id => st.db.fichas.filter(f => f.ownerId === me.id && f.systemId === id && !f.arquivada);
   const ultimaF = st.db.fichas.filter(f => (f.ownerId === me.id || f.compart.some(x => x.userId === me.id)) && f.systemId === st.ultimo && !f.arquivada).sort((a, b) => b.em - a.em)[0];
   const sysU = SYS[st.ultimo];
-  return html`<${Top} titulo="Kodice"><button class="ib" aria-label="Abrir perfil" onClick=${() => c.go('perfil')}><${Avatar} u=${me} s=${32}/></button><//>
+  return html`<${Top} titulo="Kodice" marca><button class="ib" style="width:auto;height:auto" aria-label="Abrir perfil" onClick=${() => c.go('perfil')}><${Avatar} u=${me} s=${42}/></button><//>
   <main class="scroll">
     <div class="hello"><h1>Olá, ${me.nome.split(' ')[0]}</h1><p>Escolha o sistema da sessão de hoje.</p></div>
     ${ultimaF && sysU && st.db.sistemas[st.ultimo] === 'ativo' && html`
