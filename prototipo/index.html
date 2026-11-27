@@ -375,6 +375,25 @@ mark{background:color-mix(in srgb,var(--acc) 35%,transparent);color:inherit;bord
 .fundo-op .anel{transform-origin:0 0;animation:girar 300s linear infinite}
 @keyframes girar{to{transform:rotate(360deg)}}
 .runa-faixa{font-size:19px;letter-spacing:.4em;color:rgba(127,214,232,.55);text-shadow:0 0 8px rgba(127,214,232,.6);white-space:nowrap;overflow:hidden;line-height:1.1;margin-top:-4px}
+html:not(.runas-ok) .runa-faixa{display:none}
+
+/* ================= Etapas do assistente de criação ================= */
+.etapas ol{list-style:none;margin:0;padding:0;display:flex;gap:4px}
+.etapas li{flex:1 1 auto;min-width:0}
+.etapa{display:flex;flex-direction:column;gap:7px;width:100%;min-height:40px;padding:4px 0 6px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.etapa .seg{display:block;height:4px;border-radius:2px;background:var(--s3);transition:background .2s,box-shadow .2s}
+.etapa.feita .seg,.etapa.atual .seg{background:var(--acc)}
+.etapa.feita .seg{opacity:.75}
+.etapa.atual .seg{box-shadow:var(--brilho,none)}
+.etapa .nome{font-size:11.5px;line-height:1.2;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etapa.feita .nome,.etapa.aberta .nome{color:var(--muted)}
+.etapa.aberta .seg{background:color-mix(in srgb,var(--acc) 30%,var(--s3))}
+.etapa.atual .nome{color:var(--acc);font-weight:700}
+.etapa:disabled{cursor:default}
+.etapa:not(:disabled):not(.atual):hover .nome{color:var(--fg)}
+.etapa:not(:disabled):not(.atual):hover .seg{opacity:1}
+.etapa:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+@media (min-width:900px){.etapa .nome{font-size:13px}}
 </style>
 
 <div id="root"><div class="boot">Carregando o protótipo do Kodice…</div></div>
@@ -801,7 +820,12 @@ function Criar({ c }) {
   const cl = CLASSES[r.classe], lim = cl ? cl.livres + a.int : 0;
   const fixasSet = new Set([...(ORI[r.origem]?.per || []), ...(cl?.fixas || []), ...(r.pares || []).filter(Boolean)]);
   const livresOk = (r.livres || []).filter(p => !fixasSet.has(p));
-  const podeAvancar = [r.nome.trim().length > 0, restantes === 0, !!r.origem, !!r.classe, cl && livresOk.length === Math.max(0, lim) && (cl.pares.length === 0 || cl.pares.every((_, i) => r.pares?.[i])), true][r.passo];
+  const ok = [r.nome.trim().length > 0, restantes === 0, !!r.origem, !!r.classe, !!cl && livresOk.length === Math.max(0, lim) && (cl.pares.length === 0 || cl.pares.every((_, i) => r.pares?.[i])), true];
+  const podeAvancar = ok[r.passo];
+  // Etapas já visitadas ficam clicáveis enquanto as anteriores continuarem completas; nada do rascunho é apagado ao trocar de etapa.
+  const alcance = Math.max(r.alcance || 0, r.passo);
+  const liberada = i => i <= alcance && ok.slice(0, i).every(Boolean);
+  const irPara = i => { if (i !== r.passo && liberada(i)) set({ passo: i, alcance }); };
   const sair = () => { c.go('sistema', { aba: 'fichas' }); c.toast('Rascunho salvo. Continue quando quiser.'); };
   const criar = () => {
     const tr = treinadasDe({ ...r, livres: livresOk });
@@ -821,7 +845,7 @@ function Criar({ c }) {
     <p class="hint" style="margin:0">Todos começam em 1. Você pode baixar um atributo para 0 e ganhar 1 ponto. Máximo de 3 na criação.</p>
     <div class="card divide" style="padding-block:4px">${ATR.map(x => html`<div class="row" style="padding:10px 0"><span class="grow"><b>${x.n}</b> <span class="faint small">${x.s}</span></span>
       <${Stepper} rot=${x.n} v=${a[x.k]} min=${a[x.k] === 1 && zeros >= 1 ? 1 : 0} max=${restantes > 0 ? 3 : a[x.k]} set=${v => set(cur => ({ atributos: { ...cur.atributos, [x.k]: v } }))}/></div>`)}</div>`;
-  if (r.passo === 2) corpo = html`<p class="hint" style="margin:0">A origem dá duas perícias treinadas. Lista parcial: a tabela completa entra no refinamento do M5.</p>
+  if (r.passo === 2) corpo = html`<p class="hint" style="margin:0">A origem dá duas perícias treinadas. Lista parcial: a tabela completa entra depois.</p>
     <div class="list">${ORIGENS.map(o => html`<button key=${o.k} class="card row" aria-pressed=${r.origem === o.k ? 'true' : 'false'} style=${{ textAlign: 'left', color: 'var(--fg)', borderColor: r.origem === o.k ? 'var(--acc)' : '' }} onClick=${() => set({ origem: o.k, livres: [] })}>
       <span class="grow"><b>${o.n}</b><br/><span class="small muted">${o.per.map(p => PER[p].n).join(' · ')}</span></span>${r.origem === o.k && html`<span style="color:var(--acc)"><${Icon} n="check"/></span>`}</button>`)}</div>`;
   if (r.passo === 3) corpo = html`<div class="list">${Object.entries(CLASSES).map(([k, x]) => { const d = derivar(novaFicha({ classe: k, atributos: a })); return html`<button key=${k} class="card" aria-pressed=${r.classe === k ? 'true' : 'false'} style=${{ textAlign: 'left', color: 'var(--fg)', borderColor: r.classe === k ? 'var(--acc)' : '' }} onClick=${() => set({ classe: k, pares: [], livres: [] })}>
@@ -841,12 +865,13 @@ function Criar({ c }) {
     <div class="card"><div class="small muted" style="margin-bottom:6px">Perícias treinadas (+5)</div><div class="chips">${tr.map(p => html`<span class="chip acc">${PER[p].n}</span>`)}</div></div>`; }
   return html`<${Top} titulo="Nova ficha" voltar=${sair}><span class="small faint" style="padding-right:8px">${r.passo + 1}/6</span><//>
   <main class="scroll">
-    <div><div class="row" style="gap:4px">${PASSOS.map((p, i) => html`<span style=${{ flex: 1, height: '4px', borderRadius: '2px', background: i <= r.passo ? 'var(--acc)' : 'var(--s3)' }}></span>`)}</div>
-    <h3 style="margin:12px 0 0;font:700 20px var(--f-display);letter-spacing:.03em">${PASSOS[r.passo]}</h3></div>
+    <div><nav class="etapas" aria-label="Etapas da criação"><ol>${PASSOS.map((p, i) => { const atual = i === r.passo, lib = liberada(i); return html`<li key=${p}>
+      <button type="button" class=${'etapa' + (atual ? ' atual' : lib && ok[i] ? ' feita' : lib ? ' aberta' : '')} disabled=${!lib} aria-current=${atual ? 'step' : null} title=${p} onClick=${() => irPara(i)}><span class="seg"></span><span class="nome">${p}</span></button></li>`; })}</ol></nav>
+    <h3 style="margin:8px 0 0;font:700 20px var(--f-display);letter-spacing:.03em">${PASSOS[r.passo]}</h3></div>
     ${corpo}
     <div class="btns" style="margin-top:4px">
-      ${r.passo > 0 && html`<button class="btn" onClick=${() => set({ passo: r.passo - 1 })}>Voltar</button>`}
-      ${r.passo < 5 ? html`<button class="btn pri" disabled=${!podeAvancar} onClick=${() => set({ passo: r.passo + 1 })}>Próximo</button>` : html`<button class="btn pri" onClick=${criar}>Criar ficha</button>`}
+      ${r.passo > 0 && html`<button class="btn" onClick=${() => irPara(r.passo - 1)}>Voltar</button>`}
+      ${r.passo < 5 ? html`<button class="btn pri" disabled=${!podeAvancar} onClick=${() => set({ passo: r.passo + 1, alcance: Math.max(alcance, r.passo + 1) })}>Próximo</button>` : html`<button class="btn pri" onClick=${criar}>Criar ficha</button>`}
     </div>
   </main>`;
 }
